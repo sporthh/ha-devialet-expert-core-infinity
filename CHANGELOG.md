@@ -6,6 +6,7 @@
 - Load existing resources before inspection, update only this card’s URL/type, deduplicate its entries and serialize concurrent setup. Remove its stored entry when the integration is removed.
 - Preserve YAML-managed resource configuration and document the explicit module entry for that mode.
 - Add English/German/French setup-completion guidance to reload the browser once; emphasize the same step in the quick start.
+- Highlight the initially disabled control permission in the README and German setup guide, with a labelled options illustration and exact setting names.
 - Test real HTTP ES-module delivery, registration and duplicate imports in the browser, plus resource lifecycle and retry cases.
 
 ## 1.3.1 — icon and public documentation

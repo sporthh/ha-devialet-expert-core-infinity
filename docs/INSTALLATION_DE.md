@@ -11,6 +11,18 @@ Die Integration läuft innerhalb von Home Assistant Core. Es ist keine zusätzli
 
 Der Vorschlag -30 dB ist kein garantiert sicherer Hörpegel. Die Grenzen gelten für diese Integration und begrenzen keine anderen Controller. Die Einrichtung sendet nichts; Rohpaketdiagnose ist zum normalen Einrichten nicht erforderlich.
 
+## Steuerung ausdrücklich freigeben
+
+> **Die Steuerung ist nach der Einrichtung ausgeschaltet.** Empfangene Gerätewerte allein geben Power, Eingang und Lautstärke noch nicht zur Bedienung frei.
+>
+> Unter **Einstellungen → Geräte & Dienste → Devialet Expert Core Infinity → Optionen** (Konfigurieren/Zahnrad am Integrationseintrag) die angezeigten Werte und Pegelgrenzen prüfen, **Steuerbefehle erlauben** aktivieren und speichern. Auf Englisch heißt die Option **Allow control commands**, auf Französisch **Autoriser les commandes**.
+>
+> Für die Eingangswahl zusätzlich die am Verstärker geprüften **Eingangsnummern** freigeben. Die Auswahl der sichtbaren Knöpfe im Karteneditor steuert nur die Anzeige.
+
+![Beispielabbildung: Allow control commands ist anfangs ausgeschaltet](images/enable-control.png)
+
+*Illustration mit den englischen Beschriftungen der Integration, kein Screenshot einer persönlichen HA-Installation. Darstellung und Sprache können abweichen.*
+
 ## Falls keine oder falsche Werte erscheinen
 
 - IP, eingeschaltetes Gerät und Statusformat prüfen. Für das abgegrenzte Da-Format muss die passende Option gewählt sein; seine Struktur wird geprüft, eine Status-CRC ist dafür nicht bestätigt.

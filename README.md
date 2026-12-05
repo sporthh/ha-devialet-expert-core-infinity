@@ -23,6 +23,16 @@ Power, input selection and absolute volume in dB for Devialet Expert amplifiers 
 
 The first button opens the repository in your own HA Marketplace; confirm installation there. The second opens setup after installation. No separate Python installation or additional runtime packages are needed.
 
+### Enable control after setup
+
+> **Control is OFF by default.** Receiving device values does not enable power, input or volume commands. Open **Settings → Devices & services → Devialet Expert Core Infinity → Options** (the configure/gear button on the integration entry). After checking the reported values and setting suitable volume limits, turn on **Allow control commands** and save. In German this is **Steuerbefehle erlauben**; in French, **Autoriser les commandes**.
+>
+> For input switching, also select the **Verified input numbers** you have checked on the amplifier. The card’s selection of visible input buttons is a separate display setting and does not grant control permission.
+
+![Illustrative options guide highlighting Allow control commands, which is off by default](docs/images/enable-control.png)
+
+*Illustration with the integration’s English labels, not a screenshot of a personal HA installation. The actual layout varies by HA version and language.*
+
 ![Dashboard card showing simulated device values](docs/images/preview-light.png)
 
 ## What you get
