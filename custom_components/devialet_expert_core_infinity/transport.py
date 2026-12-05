@@ -250,7 +250,9 @@ class ExpertHub(asyncio.DatagramProtocol):
                 _LOGGER.info("Command sent: %s=%s", kind, value)
                 self._notify(immediate=True)
                 try:
-                    await asyncio.wait_for(future, self.settings.command_timeout)
+                    # A cold start needs considerably longer than input/volume changes.
+                    timeout = max(20.0, self.settings.command_timeout) if kind == "power" and value is True else self.settings.command_timeout
+                    await asyncio.wait_for(future, timeout)
                 except TimeoutError as exc:
                     self.last_command["result"] = "confirmation_timeout"
                     _LOGGER.warning("Command sent, confirmation timeout: %s=%s", kind, value)

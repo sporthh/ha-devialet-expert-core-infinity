@@ -19,8 +19,8 @@
           "volume_min": "Volume cible le plus bas que cette intégration peut envoyer. Cette limite ne s’applique pas aux autres commandes.",
           "volume_max": "Volume cible le plus élevé que cette intégration peut envoyer. -30 dB est une suggestion, pas un niveau d’écoute garanti sans risque.",
           "stale_seconds": "Sans retour d’état valide pendant ce délai, l’état devient indisponible au lieu d’être indiqué en veille.",
-          "command_timeout": "Délai d’attente de l’état demandé après une commande. Son expiration ne prouve pas que la commande n’a pas été exécutée.",
-          "accept_da_status": "Activer uniquement pour les paquets d’état Da de 598 octets, par exemple si le diagnostic indique da_profile_not_enabled. Ce format est vérifié structurellement, sans CRC applicatif confirmé."
+          "command_timeout": "Délai d’attente de l’état demandé après une commande. L’allumage et le réveil attendent au moins 20 secondes pour le démarrage. Son expiration ne prouve pas que la commande n’a pas été exécutée.",
+          "accept_da_status": "Nécessaire pour les appareils utilisant le format Core Infinity Da observé ; laisser désactivé pour Dr. Activer uniquement pour les paquets d’état Da de 598 octets, par exemple si le diagnostic indique da_profile_not_enabled. Ce format est vérifié structurellement, sans CRC applicatif confirmé."
         }
       }
     },
@@ -56,10 +56,10 @@
           "volume_min": "Volume cible le plus bas que cette intégration peut envoyer. Cette limite ne s’applique pas aux autres commandes.",
           "volume_max": "Volume cible le plus élevé que cette intégration peut envoyer. -30 dB est une suggestion, pas un niveau d’écoute garanti sans risque.",
           "stale_seconds": "Sans retour d’état valide pendant ce délai, l’état devient indisponible au lieu d’être indiqué en veille.",
-          "command_timeout": "Délai d’attente de l’état demandé après une commande. Son expiration ne prouve pas que la commande n’a pas été exécutée.",
+          "command_timeout": "Délai d’attente de l’état demandé après une commande. L’allumage et le réveil attendent au moins 20 secondes pour le démarrage. Son expiration ne prouve pas que la commande n’a pas été exécutée.",
           "allow_commands": "Autoriser l’alimentation, le choix d’entrée et le volume. Laisser désactivé jusqu’à la vérification des valeurs signalées sur l’appareil.",
           "capture_diagnostics": "Pour le dépannage uniquement. Conserve en mémoire jusqu’à 3 paquets automatiques et 8 paquets mémorisés manuellement. Les données brutes peuvent contenir des noms ou identifiants d’appareil et sont incluses dans le diagnostic téléchargé. Le rechargement efface la capture. Aucune commande supplémentaire n’est envoyée.",
-          "accept_da_status": "Activer uniquement pour les paquets d’état Da de 598 octets, par exemple si le diagnostic indique da_profile_not_enabled. Ce format est vérifié structurellement, sans CRC applicatif confirmé.",
+          "accept_da_status": "Nécessaire pour les appareils utilisant le format Core Infinity Da observé ; laisser désactivé pour Dr. Activer uniquement pour les paquets d’état Da de 598 octets, par exemple si le diagnostic indique da_profile_not_enabled. Ce format est vérifié structurellement, sans CRC applicatif confirmé.",
           "source_slots": "Ne sélectionner que les numéros d’entrée dont la commande a été vérifiée sur l’amplificateur. Les noms proviennent de l’appareil et ne sont pas traduits."
         }
       }

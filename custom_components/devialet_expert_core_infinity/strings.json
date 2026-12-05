@@ -19,8 +19,8 @@
           "volume_min": "Lowest volume target this integration may send. Does not limit other controllers.",
           "volume_max": "Highest volume target this integration may send. -30 dB is a suggestion, not a guaranteed safe listening level.",
           "stale_seconds": "After this many seconds without a valid device reply, its state becomes unavailable instead of being shown as standby.",
-          "command_timeout": "How long to wait for the requested state after sending a command. A timeout does not prove that the command failed to execute.",
-          "accept_da_status": "Enable only for 598-byte Da status packets, for example when diagnostics report da_profile_not_enabled. This alternative format has structural checks but no verified application CRC."
+          "command_timeout": "How long to wait for the requested state after sending a command. Power-on and wake always wait at least 20 seconds for startup. A timeout does not prove that the command failed to execute.",
+          "accept_da_status": "Required for devices that send the observed Core Infinity Da format; leave off for Dr packets. Enable only for 598-byte Da status packets, for example when diagnostics report da_profile_not_enabled. This alternative format has structural checks but no verified application CRC."
         }
       }
     },
@@ -56,10 +56,10 @@
           "volume_min": "Lowest volume target this integration may send. Does not limit other controllers.",
           "volume_max": "Highest volume target this integration may send. -30 dB is a suggestion, not a guaranteed safe listening level.",
           "stale_seconds": "After this many seconds without a valid device reply, its state becomes unavailable instead of being shown as standby.",
-          "command_timeout": "How long to wait for the requested state after sending a command. A timeout does not prove that the command failed to execute.",
+          "command_timeout": "How long to wait for the requested state after sending a command. Power-on and wake always wait at least 20 seconds for startup. A timeout does not prove that the command failed to execute.",
           "allow_commands": "Allow power, input and volume commands. Keep disabled until the reported device values have been checked.",
           "capture_diagnostics": "For troubleshooting only. Keeps up to 3 automatic packets and 8 manually saved packets in memory. Raw data may contain device names or identifiers and is included in downloaded diagnostics. Reloading clears the capture. No extra commands are sent.",
-          "accept_da_status": "Enable only for 598-byte Da status packets, for example when diagnostics report da_profile_not_enabled. This alternative format has structural checks but no verified application CRC.",
+          "accept_da_status": "Required for devices that send the observed Core Infinity Da format; leave off for Dr packets. Enable only for 598-byte Da status packets, for example when diagnostics report da_profile_not_enabled. This alternative format has structural checks but no verified application CRC.",
           "source_slots": "Select only input numbers whose command mapping you have checked on the amplifier. Names come from the device and are not translated."
         }
       }

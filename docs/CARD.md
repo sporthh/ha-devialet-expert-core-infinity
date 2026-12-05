@@ -9,7 +9,7 @@ Die Integration enthält eine eigene Dashboard-Karte mit Power-Taste, einzelnen 
 1. Bei manueller Installation den Ordner `custom_components/devialet_expert_core_infinity` aus dem neuen ZIP nach `/config/custom_components/` kopieren. Der Unterordner `frontend` und die Datei `frontend.py` gehören dazu. Vorhandene Integrationsoptionen bleiben bei Updates erhalten.
 2. Home Assistant neu starten. Anschließend den Browser vollständig neu laden, unter Windows z. B. mit **Strg+F5**. In der Companion-App die Ansicht neu öffnen, bei Bedarf deren Frontendcache leeren. Neue JavaScript-Elemente werden erst nach dem Neuladen zuverlässig verfügbar.
 3. Dashboard bearbeiten → **Karte hinzufügen** → nach **Devialet Control** suchen. Es gibt jetzt eine visuelle Einrichtung.
-4. Drei Pflichtfelder auswählen, anhand der tatsächlichen Entitäten deines Geräts:
+4. Die Karte ordnet Steuerentitäten, Rückmeldesensoren und Aufwecken automatisch zu, wenn ein Gerät eindeutig erkennbar ist. Manuelle Zuordnungen bleiben erhalten. Bei fehlenden oder mehrdeutigen Daten die folgenden Felder auswählen:
 
 | Kartenfeld | HA-Entität |
 |---|---|
@@ -29,7 +29,7 @@ Die Integration enthält eine eigene Dashboard-Karte mit Power-Taste, einzelnen 
 
 ## Sichtbare Eingänge und Spalten
 
-Im visuellen Editor unter **„Auf dieser Karte angezeigte Eingänge“** nur die gewünschten Eingänge auswählen. Das ist unabhängig von den **„Geprüften Eingangsnummern“** in den Integrationsoptionen: Die Karte blendet Tasten aus, sie erteilt keine Steuerfreigaben. Leere Kartenauswahl bedeutet alle in der Integration freigegebenen Eingänge.
+Im visuellen Editor unter **„Auf dieser Karte angezeigte Eingänge“** die gewünschten Eingänge einzeln in der Checkbox-Liste auswählen. Das ist unabhängig von den **„Geprüften Eingangsnummern“** in den Integrationsoptionen: Die Karte blendet Tasten aus, sie erteilt keine Steuerfreigaben. Leere Kartenauswahl bedeutet alle in der Integration freigegebenen Eingänge.
 
 Die Beschriftung übernimmt den aktuell vom Verstärker gemeldeten Namen. Die Anzahl ist nicht auf drei oder zwölf festgelegt: Die Implementierung unterstützt Befehlsnummern 0–14. Weitere vom Status gemeldete Datensätze werden dadurch nicht automatisch steuerbar. Wird ein Eingang nach der Freigabe umbenannt, muss seine Steuerzuordnung in der Integration erneut geprüft werden; der Kartenfilter bleibt auf seine Nummer bezogen.
 
@@ -46,6 +46,7 @@ Für diesen Modus `sources:` weglassen, damit Namen aus der Integration übernom
 
 ## Verhalten
 
+- **Startphase:** Beim Einschalten oder Aufwecken erscheint „Verstärker startet …“ mit einem Hinweis auf etwa zehn Sekunden Startzeit. Der Dienst wartet mindestens 20 Sekunden auf die tatsächliche Rückmeldung (oder länger, falls so konfiguriert). Erst danach wird ein ausbleibender Status als Fehler gemeldet. Währenddessen sind weitere Kartenbefehle gesperrt; der Ist-Zustand wird nicht vorweggenommen.
 - **Power:** Bei „Ein“ wird Standby angefordert, bei „Standby“ wird eingeschaltet. Fehlt der frische Power-Status, kann der optionale Aufweckknopf einen expliziten Einschaltbefehl senden. Ohne Aufweckentität bleibt die Power-Taste in diesem Fall gesperrt.
 - **Quellen:** Ohne eigene `sources`-Konfiguration entstehen die Tasten automatisch aus den freigegebenen Optionen der HA-Select-Entität. Slotnummern und Namen werden von dieser übernommen; es gibt keine allgemeine feste Belegung. Mit eigenem `sources`-YAML können Namen und Symbole angepasst werden. Nur vom Integrations-Select freigegebene Quellen sind schaltbar. Antippen der bereits aktiven Quelle sendet keinen erneuten Befehl.
 - **Pegel:** Min/Max/Schrittweite stammen aus der HA-Number-Entität. Die Karte verändert die dort eingerichteten Grenzen nicht. Beim Ziehen bleibt der große dB-Wert die aktuelle Rückmeldung; der Zielwert erscheint separat als Vorschau. Erst beim Loslassen wird genau ein `number.set_value` gesendet. Es gibt keine Befehlsserie bei jedem Zwischenwert.

@@ -43,10 +43,10 @@ class ExpertSensor(ExpertEntity, SensorEntity):
     def extra_state_attributes(self):
         state = self.state_data
         if self.key == "observed_source":
-            return {"reported_channels": state["channels"]}
+            return {**super().extra_state_attributes, "reported_channels": state["channels"]}
         if self.key == "udp_packets":
-            return {key: state[key] for key in ("receiver_active", "packets_valid", "packets_rejected",
+            return {**super().extra_state_attributes, **{key: state[key] for key in ("receiver_active", "packets_valid", "packets_rejected",
                 "last_packet_length", "last_packet_at", "last_error", "last_command",
                 "packet_header_hex", "status_crc_received", "status_crc_calculated", "status_crc_matches",
-                "status_format", "integrity")}
-        return None
+                "status_format", "integrity")}}
+        return super().extra_state_attributes

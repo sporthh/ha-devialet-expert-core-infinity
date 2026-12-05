@@ -15,7 +15,7 @@ Power, input selection and absolute volume in dB for Devialet Expert amplifiers 
 1. **Install** with the Marketplace button below and restart Home Assistant if prompted. The button requires a published GitHub release; a catalog listing is not required for direct repository installation.
 2. Under **Settings → Devices & services → Add integration**, choose **Devialet Expert Core Infinity** and enter the amplifier’s IPv4 address. The amplifier and HA should be on the same local network. For a device using the Core Infinity **Da** status format, select **Allow alternative status format (Da)** during setup; details are in the field’s help text.
 3. Switch the amplifier on. Its power, input and volume should appear automatically. Once those readings match the device, open the integration’s **Options**, choose an appropriate maximum volume, enable control and select the inputs you want to control. Start at a quiet level; -30 dB is a suggestion, not a guaranteed safe acoustic level.
-4. Once the integration has finished loading, **reload this browser page once** (or reopen/refresh the Companion app). Then add **Devialet Control** to your dashboard. Select its power switch, input select and volume number entities in the visual editor. Choose which inputs to show and the column count. The names come from your amplifier. [Card guide](docs/CARD.md).
+4. Once the integration has finished loading, **reload this browser page once** (or reopen/refresh the Companion app). Then add **Devialet Control** to your dashboard. The card automatically assigns the integration’s control entities, feedback sensors and wake button when one device is identifiable; you can change them in the editor. Choose individual inputs in **Inputs shown on this card**; the separate column count only changes their layout. The names come from your amplifier. [Card guide](docs/CARD.md).
 
 [![Open the repository in your Home Assistant Marketplace](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=sporthh&repository=ha-devialet-expert-core-infinity&category=integration)
 
@@ -56,6 +56,7 @@ The alternative `Da` status profile is opt-in and uses structural validation; it
 - **Cannot bind UDP 45454:** another Devialet receiver or probe on HA may already use it. Only one listener should own the port.
 - **An input is missing or disabled:** check the integration’s enabled input numbers and the card’s display selection. A renamed input needs its command mapping checked again.
 - **The card is missing:** installation from the Marketplace only downloads files; also set up the integration under Devices & services, wait for it to load, then fully reload the browser and reopen Add card. The normal dashboard resource mode is registered automatically. For YAML-managed resources, add the module as shown in the [card guide](docs/CARD.md).
+- **Turning on takes a while:** the card shows a startup message; power-on/wake waits at least 20 seconds for actual device feedback. Other commands keep the configured confirmation timeout.
 - **A command times out:** the amplifier may already have executed it while feedback was delayed. Check its actual state before repeating.
 
 UDP status arrives on **45454**; commands use **45455** to the amplifier. For VLANs/VMs, broadcasts must reach HA. Setup sends no commands. Volume limits apply to this integration, not the physical remote or other controllers.
@@ -64,7 +65,7 @@ UDP status arrives on **45454**; commands use **45455** to the amplifier. For VL
 
 ## Manual installation, updates and removal
 
-Manual installation: extract `Devialet-Expert-Core-Infinity-HA-1.3.2.zip`, copy `custom_components/devialet_expert_core_infinity` to `/config/custom_components/`, restart HA and add the integration.
+Manual installation: extract `Devialet-Expert-Core-Infinity-HA-1.3.3.zip`, copy `custom_components/devialet_expert_core_infinity` to `/config/custom_components/`, restart HA and add the integration.
 
 Update through the Marketplace and restart when prompted. To remove it, delete the integration entry, uninstall it from the Marketplace (or remove the manually installed component folder), restart HA and remove its dashboard cards.
 

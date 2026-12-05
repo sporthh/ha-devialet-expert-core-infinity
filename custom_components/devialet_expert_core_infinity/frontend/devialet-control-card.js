@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: MIT
-/* Devialet Control Card 1.3.2 — standalone Home Assistant custom card. */
+/* Devialet Control Card 1.3.3 — standalone Home Assistant custom card. */
 (() => {
   "use strict";
-  const VERSION = "1.3.2";
+  const VERSION = "1.3.3";
   const known = (entity) => entity && !["unknown", "unavailable", ""].includes(entity.state);
   const numeric = (value) => (typeof value === "number" || (typeof value === "string" && value.trim() !== ""))
     && Number.isFinite(Number(value)) ? Number(value) : null;
@@ -12,6 +12,8 @@
   };
   const TEXT = {
   "en": {
+    "starting_short": "Starting …",
+    "starting": "Amplifier starting … this usually takes about 10 seconds. Waiting for device feedback.",
     "invalid_entity": "Devialet card: {field} must reference a {domain} entity.",
     "invalid_sources": "Devialet card: inputs need unique slots from 0 to 14 and a name.",
     "input": "INPUT",
@@ -38,7 +40,7 @@
     "check_status": "Check entities and device status",
     "missing_entities": "Select an entity or check its ID: {entities}",
     "action_failed": "Action failed.",
-    "editor_note": "Select the three control entities. Reported-value sensors and Wake are optional. Input buttons use the enabled slots from your integration.",
+    "editor_note": "Entities are detected automatically when available. You can override them below. Select the input buttons individually; columns only changes their layout.",
     "field_name": "Title",
     "field_subtitle": "Subtitle",
     "field_power_entity": "Power (switch)",
@@ -56,6 +58,8 @@
     "invalid_layout": "Devialet card: select unique input numbers 0–14 and an integer column count from 1 to 6."
   },
   "de": {
+    "starting_short": "Startet …",
+    "starting": "Verstärker startet … das dauert normalerweise etwa 10 Sekunden. Warte auf die Geräterückmeldung.",
     "invalid_entity": "Devialet-Karte: {field} muss eine {domain}-Entität enthalten.",
     "invalid_sources": "Devialet-Karte: Quellen benötigen eindeutige Slots 0–14 und einen Namen.",
     "input": "EINGANG",
@@ -82,7 +86,7 @@
     "check_status": "Entitäten und Gerätestatus prüfen",
     "missing_entities": "Entität auswählen oder ID prüfen: {entities}",
     "action_failed": "Aktion fehlgeschlagen.",
-    "editor_note": "Die drei Steuerentitäten auswählen. Beobachtungssensoren und Aufwecken sind optional. Die Eingangstasten verwenden die freigegebenen Slots deiner Integration.",
+    "editor_note": "Entitäten werden nach Möglichkeit automatisch zugeordnet und können unten geändert werden. Eingänge einzeln auswählen; die Spaltenzahl ändert nur die Anordnung.",
     "field_name": "Titel",
     "field_subtitle": "Untertitel",
     "field_power_entity": "Betrieb (Schalter)",
@@ -100,6 +104,8 @@
     "invalid_layout": "Devialet-Karte: eindeutige Eingangsnummern 0–14 und eine ganze Spaltenzahl von 1 bis 6 wählen."
   },
   "fr": {
+    "starting_short": "Démarrage …",
+    "starting": "Démarrage de l’amplificateur … cela prend généralement environ 10 secondes. En attente de son état.",
     "invalid_entity": "Carte Devialet : {field} doit désigner une entité {domain}.",
     "invalid_sources": "Carte Devialet : chaque entrée doit avoir un numéro unique entre 0 et 14 et un nom.",
     "input": "ENTRÉE",
@@ -126,7 +132,7 @@
     "check_status": "Vérifier les entités et l’état de l’appareil",
     "missing_entities": "Sélectionner une entité ou vérifier son identifiant : {entities}",
     "action_failed": "Échec de l’action.",
-    "editor_note": "Sélectionner les trois entités de commande. Les capteurs de retour d’état et le bouton de réveil sont facultatifs. Les boutons d’entrée utilisent les numéros autorisés dans votre intégration.",
+    "editor_note": "Les entités sont détectées automatiquement si possible et restent modifiables. Sélectionnez les entrées individuellement ; les colonnes changent uniquement la disposition.",
     "field_name": "Titre",
     "field_subtitle": "Sous-titre",
     "field_power_entity": "Alimentation (interrupteur)",
@@ -197,11 +203,29 @@
     return [...choices.values()].sort((a,b) => a.slot-b.slot);
   };
 
+  // Explicit integration metadata survives translated and user-renamed entity IDs.
+  const autoEntities = (hass, config = {}) => {
+    const roles = {power_entity:'power', source_entity:'source', volume_entity:'volume_db',
+      observed_source_entity:'observed_source', observed_volume_entity:'observed_volume', wake_entity:'wake'};
+    const entries = Object.entries(hass?.states || {}).filter(([,state]) => state.attributes?.devialet_device);
+    const anchors = Object.keys(roles).map(key => hass?.states?.[config[key]]?.attributes?.devialet_device).filter(Boolean);
+    const devices = [...new Set(entries.map(([,state]) => state.attributes.devialet_device))];
+    const device = anchors[0] || (devices.length === 1 ? devices[0] : null);
+    const result = {...config};
+    if (!device || anchors.some(anchor => anchor !== device)) return result;
+    for (const [key, role] of Object.entries(roles)) {
+      if (result[key] && !result[key].endsWith('.entitaet_waehlen')) continue;
+      const matches = entries.filter(([,state]) => state.attributes.devialet_device === device && state.attributes.devialet_role === role);
+      if (matches.length === 1) result[key] = matches[0][0];
+    }
+    return result;
+  };
+
   class DevialetControlCard extends HTMLElement {
     static getConfigElement() { return document.createElement("devialet-control-card-editor"); }
-    static getStubConfig() {
-      return { type: "custom:devialet-control-card", name: "Devialet Expert",
-        power_entity: "switch.entitaet_waehlen", source_entity: "select.entitaet_waehlen", volume_entity: "number.entitaet_waehlen" };
+    static getStubConfig(hass) {
+      return autoEntities(hass, { type: "custom:devialet-control-card", name: "Devialet Expert",
+        power_entity: "switch.entitaet_waehlen", source_entity: "select.entitaet_waehlen", volume_entity: "number.entitaet_waehlen" });
     }
     constructor() {
       super();
@@ -241,6 +265,7 @@
     set hass(value) {
       this._hass = value;
       updateDescription(value);
+      if (this._config) this._config = autoEntities(value, this._config);
       this._refresh();
     }
 
@@ -411,7 +436,7 @@
       this._renderSources();
       const v = this._values();
       this._q(".dot").classList.toggle("on", v.on);
-      this._q("#status").textContent = `${this._t(v.on ? "on" : v.off ? "standby" : "unavailable")}${v.name ? ` · ${v.name}` : ""}`;
+      this._q("#status").textContent = `${this._t(this._starting ? "starting_short" : v.on ? "on" : v.off ? "standby" : "unavailable")}${v.name ? ` · ${v.name}` : ""}`;
       const power = this._q(".power");
       power.classList.toggle("on", v.on);
       power.disabled = this._busy || (!v.on && !v.off && !v.wakeReady);
@@ -441,7 +466,7 @@
       this._q("#minimum").textContent = this._db(v.minimum);
       this._q("#maximum").textContent = v.maximum === null ? "—" : this._t("maximum", {value:this._db(v.maximum)});
       if (this._dragging) this._notice(this._t("target", {value:this._db(this._preview)}));
-      else this._notice(this._error || (this._genericError ? this._t("action_failed") : this._t(this._busy ? "waiting" :
+      else this._notice(this._error || (this._genericError ? this._t("action_failed") : this._t(this._busy ? (this._starting ? "starting" : "waiting") :
         v.on && v.volumeReady ? "live" : v.off ? "standby_hint" : v.on ? "volume_unavailable" :
         v.wakeReady ? "wake_hint" : "check_status", {step:this._db(.5)})), Boolean(this._error || this._genericError));
       const missing = [this._config.power_entity, this._config.source_entity, this._config.volume_entity].filter(id => !this._state(id));
@@ -462,6 +487,7 @@
 
     async _call(domain, service, data) {
       if (this._busy || !this._hass) return;
+      this._starting = (domain === "switch" && service === "turn_on") || (domain === "button" && data.entity_id === this._config.wake_entity);
       this._busy = true;
       this._error = "";
       this._genericError = false;
@@ -471,7 +497,7 @@
         this._error = error?.message || (typeof error === "string" && error) || "";
         this._genericError = !this._error;
       }
-      finally { this._busy = false; this._refresh(); }
+      finally { this._busy = false; this._starting = false; this._refresh(); }
     }
 
     _togglePower() {
@@ -505,6 +531,7 @@
     set hass(value) { this._hass = value; updateDescription(value); this._render(); }
     _render() {
       if (!this._config || !this._hass) return;
+      this._config = autoEntities(this._hass, this._config);
       if (!this._form) {
         const note = this._note = document.createElement("p");
         note.style.cssText = "color:var(--secondary-text-color);font-size:13px;line-height:1.5;margin:0 0 16px";
@@ -532,7 +559,7 @@
           ...[["power_entity", "switch"], ["source_entity", "select"], ["volume_entity", "number"],
               ["observed_source_entity", "sensor"], ["observed_volume_entity", "sensor"], ["wake_entity", "button"]]
             .map(([name, domain]) => ({ name, required: ["power_entity", "source_entity", "volume_entity"].includes(name), selector: { entity: { domain } } })),
-          { name: "source_slots", selector: {select: {multiple:true, options}} },
+          { name: "source_slots", selector: {select: {multiple:true, mode:"list", options}} },
           { name: "columns", selector: {number: {min:1, max:6, step:1, mode:"box"}} },
         ];
       this.lang = language(this._hass);

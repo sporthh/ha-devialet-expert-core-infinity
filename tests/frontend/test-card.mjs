@@ -139,9 +139,9 @@ try {
     window.languageInput = document.querySelector('devialet-control-card').shadowRoot.querySelector('input');
   });
   const languages = [
-    ['de','EINGANG','Eingeschaltet','−59,5 dB','Titel','Die drei Steuerentitäten','In Standby schalten','Gemeldete Lautstärke','Ziel: −60,0'],
-    ['en','INPUT','On','−59.5 dB','Title','Select the three control entities','Switch to standby','Reported volume','Target: −60.0'],
-    ['fr','ENTRÉE','Allumé','−59,5 dB','Titre','Sélectionner les trois entités','Mettre en veille','Volume signalé','Cible : −60,0'],
+    ['de','EINGANG','Eingeschaltet','−59,5 dB','Titel','Entitäten werden','In Standby schalten','Gemeldete Lautstärke','Ziel: −60,0'],
+    ['en','INPUT','On','−59.5 dB','Title','Entities are detected','Switch to standby','Reported volume','Target: −60.0'],
+    ['fr','ENTRÉE','Allumé','−59,5 dB','Titre','Les entités sont détectées','Mettre en veille','Volume signalé','Cible : −60,0'],
   ];
   for (const [language,input,on,db,title,note,power,volume,target] of languages) {
     await page.evaluate(language => {
@@ -275,6 +275,39 @@ try {
     await card.locator('.reading').waitFor();
     await card.screenshot({path:path.join(root,`../../docs/images/preview-${language}.png`)});
   }
+  // Integration metadata discovers renamed/localized entities, without ID guessing.
+  await page.goto(url);
+  assert.deepEqual(await page.evaluate(() => {
+    const roles={power:'power',source:'source',volume:'volume_db',observedSource:'observed_source',observedVolume:'observed_volume',wake:'wake'};
+    for (const [key,role] of Object.entries(roles)) Object.assign(demoHass.states[demoIds[key]].attributes,{devialet_device:'device-a',devialet_role:role});
+    const Type=customElements.get('devialet-control-card');
+    const config=Type.getStubConfig(demoHass);
+    const e=Type.getConfigElement();e.setConfig(config);e.hass=demoHass;
+    const form=e.shadowRoot.querySelector('ha-form');
+    return {power:config.power_entity,source:config.source_entity,volume:config.volume_entity,
+      observed:config.observed_source_entity,wake:config.wake_entity,
+      mode:form.schema.find(f=>f.name==='source_slots').selector.select.mode,
+      names:form.schema.find(f=>f.name==='source_slots').selector.select.options.map(o=>o.label)};
+  }),{power:'switch.devialet_power',source:'select.devialet_input',volume:'number.devialet_volume_db',
+    observed:'sensor.devialet_reported_input',wake:'button.devialet_wake',mode:'list',names:['0: TV','2: Phono input','8: Roon Ready']});checks++;
+  assert.equal(await page.evaluate(()=>{
+    const Type=customElements.get('devialet-control-card');
+    demoHass.states['switch.other']={state:'off',attributes:{devialet_device:'device-b',devialet_role:'power'}};
+    return Type.getStubConfig(demoHass).power_entity;
+  }),'switch.entitaet_waehlen');checks++;
+  assert.equal(await page.evaluate(()=>{
+    const e=customElements.get('devialet-control-card').getConfigElement();
+    e.setConfig({power_entity:demoIds.power,source_entity:demoIds.source,volume_entity:demoIds.volume});e.hass=demoHass;
+    return e.shadowRoot.querySelector('ha-form').data.observed_source_entity;
+  }),'sensor.devialet_reported_input');checks++;
+  // Startup text remains until the real service confirmation, without optimistic on-state.
+  await page.evaluate(()=>{demoHass.states[demoIds.power].state='off';window.demoDelay=500;refreshDemo();});
+  await card.locator('.power').click();
+  assert.match(await card.locator('.notice').textContent(),/10 Sekunden/);checks++;
+  assert.equal(await card.locator('#status').textContent(),'Startet … · TV');checks++;
+  assert.equal(await card.locator('.power').getAttribute('aria-pressed'),'false');checks++;
+  await page.waitForTimeout(600);
+  assert.equal(await card.locator('.notice.error').count(),0);checks++;
   assert.deepEqual(errors, []); checks++;
   console.log(`PASSED: ${checks} browser checks; light/dark/mobile screenshots saved. Mock HA only, no live commands.`);
 } finally {

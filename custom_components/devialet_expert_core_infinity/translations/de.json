@@ -19,8 +19,8 @@
           "volume_min": "Niedrigster Sollpegel, den diese Integration senden darf. Andere Steuerungen werden dadurch nicht begrenzt.",
           "volume_max": "Höchster Sollpegel, den diese Integration senden darf. -30 dB ist ein Vorschlag, kein garantiert sicherer Hörpegel.",
           "stale_seconds": "Nach dieser Zeit ohne gültige Geräterückmeldung wird der Zustand als nicht verfügbar angezeigt, statt als Standby.",
-          "command_timeout": "So lange wird nach einem Befehl auf den Zielzustand gewartet. Ein Timeout bedeutet nicht sicher, dass der Befehl nicht ausgeführt wurde.",
-          "accept_da_status": "Nur für 598-Byte-Statuspakete mit Da-Kennung aktivieren, etwa bei der Diagnosemeldung da_profile_not_enabled. Dieses alternative Format wird auf seine Struktur geprüft; eine Anwendungs-CRC ist nicht bestätigt."
+          "command_timeout": "So lange wird nach einem Befehl auf den Zielzustand gewartet. Beim Einschalten und Aufwecken werden mindestens 20 Sekunden für den Start abgewartet. Ein Timeout bedeutet nicht sicher, dass der Befehl nicht ausgeführt wurde.",
+          "accept_da_status": "Erforderlich bei Geräten mit dem beobachteten Core-Infinity-Da-Format; bei Dr-Paketen ausgeschaltet lassen. Nur für 598-Byte-Statuspakete mit Da-Kennung aktivieren, etwa bei der Diagnosemeldung da_profile_not_enabled. Dieses alternative Format wird auf seine Struktur geprüft; eine Anwendungs-CRC ist nicht bestätigt."
         }
       }
     },
@@ -56,10 +56,10 @@
           "volume_min": "Niedrigster Sollpegel, den diese Integration senden darf. Andere Steuerungen werden dadurch nicht begrenzt.",
           "volume_max": "Höchster Sollpegel, den diese Integration senden darf. -30 dB ist ein Vorschlag, kein garantiert sicherer Hörpegel.",
           "stale_seconds": "Nach dieser Zeit ohne gültige Geräterückmeldung wird der Zustand als nicht verfügbar angezeigt, statt als Standby.",
-          "command_timeout": "So lange wird nach einem Befehl auf den Zielzustand gewartet. Ein Timeout bedeutet nicht sicher, dass der Befehl nicht ausgeführt wurde.",
+          "command_timeout": "So lange wird nach einem Befehl auf den Zielzustand gewartet. Beim Einschalten und Aufwecken werden mindestens 20 Sekunden für den Start abgewartet. Ein Timeout bedeutet nicht sicher, dass der Befehl nicht ausgeführt wurde.",
           "allow_commands": "Power, Eingangswahl und Pegeländerungen erlauben. Bis zum Abgleich der gemeldeten Werte am Gerät ausgeschaltet lassen.",
           "capture_diagnostics": "Nur zur Fehlersuche. Hält bis zu 3 automatische und 8 manuell gemerkte Pakete im Arbeitsspeicher. Rohdaten können Gerätenamen oder Kennungen enthalten und werden mit der Diagnose heruntergeladen. Neuladen leert die Aufnahme. Es werden keine zusätzlichen Befehle gesendet.",
-          "accept_da_status": "Nur für 598-Byte-Statuspakete mit Da-Kennung aktivieren, etwa bei der Diagnosemeldung da_profile_not_enabled. Dieses alternative Format wird auf seine Struktur geprüft; eine Anwendungs-CRC ist nicht bestätigt.",
+          "accept_da_status": "Erforderlich bei Geräten mit dem beobachteten Core-Infinity-Da-Format; bei Dr-Paketen ausgeschaltet lassen. Nur für 598-Byte-Statuspakete mit Da-Kennung aktivieren, etwa bei der Diagnosemeldung da_profile_not_enabled. Dieses alternative Format wird auf seine Struktur geprüft; eine Anwendungs-CRC ist nicht bestätigt.",
           "source_slots": "Nur Eingangsnummern auswählen, deren Steuerung am Verstärker geprüft wurde. Die Namen stammen vom Gerät und werden nicht übersetzt."
         }
       }

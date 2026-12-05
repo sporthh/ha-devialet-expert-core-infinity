@@ -295,8 +295,19 @@ class HubTests(unittest.IsolatedAsyncioTestCase):
     async def test_timeout_not_old_cached_confirmation(self):
         await self.push()
         with self.assertRaisesRegex(transport.CommandError, "gesendet"):
-            await self.hub.async_command("power", True)
+            await self.hub.async_command("power", False)
         self.assertEqual(self.hub.last_command["result"], "confirmation_timeout")
+
+    async def test_startup_outlasts_normal_command_timeout(self):
+        async def amplifier():
+            for _ in range(4):
+                await self.loop.sock_recvfrom(self.sim, 1024)
+            await asyncio.sleep(1.1)  # Normal timeout is one second in this fixture.
+            await self.push()
+        task = asyncio.create_task(amplifier())
+        await self.hub.async_command("power", True)
+        await task
+        self.assertEqual(self.hub.last_command["result"], "observed")
 
     async def test_volume_and_source_gates(self):
         for value in (float("nan"), float("inf"), True, "-60", -29, -60.1, 10**400):

@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.3.3 — startup feedback and card setup
+
+- Allow at least 20 seconds for power-on/wake confirmation while retaining the configured timeout for other commands; show a translated startup hint without optimistic power state.
+- Detect card entities from explicit integration device/role metadata, including feedback sensors and wake; preserve manual assignments and avoid ambiguous device selection.
+- Show individual visible-input choices as a checkbox list, independently from column count and command permissions.
+- Explain why the observed Da status profile needs explicit permission and clarify startup timing in all three integration languages.
+
 ## 1.3.2 — dashboard card resource registration
 
 - Register the bundled card as a Lovelace JavaScript module instead of a global extra script, so dashboard resource loading owns its lifecycle and ordering.

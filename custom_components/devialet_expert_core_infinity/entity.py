@@ -16,10 +16,16 @@ class ExpertEntity(CoordinatorEntity):
         super().__init__(runtime.coordinator)
         self.hub = runtime.hub
         self.settings = runtime.settings
+        self._card_role = key
+        self._card_device = entry.entry_id
         self._attr_unique_id = f"{entry.entry_id}_{key}"
         self._attr_translation_key = key
         self._attr_device_info = DeviceInfo(identifiers={(DOMAIN, entry.entry_id)},
             name=self.settings.name, manufacturer="Devialet", model="Expert Pro")
+
+    @property
+    def extra_state_attributes(self):
+        return {"devialet_role": self._card_role, "devialet_device": self._card_device}
 
     @property
     def state_data(self):

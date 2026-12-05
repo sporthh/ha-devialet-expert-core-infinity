@@ -320,6 +320,9 @@ class AdapterTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(len(entities), 10)
         self.assertEqual(len({e._attr_unique_id for e in entities}), 10)
         indexed = {entity._attr_translation_key: entity for entity in entities}
+        for key in ("power", "source", "volume_db", "observed_source", "observed_volume", "wake"):
+            self.assertEqual(indexed[key].extra_state_attributes["devialet_role"], key)
+            self.assertEqual(indexed[key].extra_state_attributes["devialet_device"], entry.entry_id)
         self.assertTrue(indexed["power"].is_on)
         self.assertEqual(indexed["volume_db"].native_value, -60)
         self.assertEqual(indexed["volume_db"]._attr_native_max_value, -30)
