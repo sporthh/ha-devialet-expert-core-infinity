@@ -30,6 +30,9 @@
     "abort": {
       "single_instance_allowed": "Es ist nur ein Expert-Empfänger pro HA-Instanz erlaubt.",
       "already_configured": "Bereits eingerichtet."
+    },
+    "create_entry": {
+      "default": "Einrichtung gespeichert. Sobald die Integration fertig geladen ist, **diese Browserseite einmal neu laden**, damit die neue Dashboard-Karte geladen wird. Danach im Dashboard-Editor **Karte hinzufügen → Devialet Control** wählen. In der Companion-App das Dashboard neu öffnen oder das Frontend aktualisieren. Bei Ressourcenverwaltung über YAML das Modul wie in der Kartenanleitung eintragen."
     }
   },
   "options": {

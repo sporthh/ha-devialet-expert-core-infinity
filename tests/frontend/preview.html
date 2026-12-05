@@ -26,8 +26,8 @@ customElements.define('ha-icon', class extends HTMLElement {
   }
 });
 </script>
-<script src="../../custom_components/devialet_expert_core_infinity/frontend/devialet-control-card.js"></script>
-<script>
+<script type="module">
+import "../../custom_components/devialet_expert_core_infinity/frontend/devialet-control-card.js";
 const params=new URLSearchParams(location.search);
 if(params.get('theme')==='dark')document.body.classList.add('dark');
 const card=document.querySelector('devialet-control-card');

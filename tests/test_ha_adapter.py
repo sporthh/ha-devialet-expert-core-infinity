@@ -66,6 +66,7 @@ def install_doubles():
     module("homeassistant", config_entries=entries)
     module("homeassistant.components")
     module("homeassistant.components.frontend", add_extra_js_url=lambda hass, url: hass.added_urls.append(url))
+    module("homeassistant.components.lovelace", LOVELACE_DATA="lovelace")
     module("homeassistant.components.http", StaticPathConfig=lambda url, path, cache: types.SimpleNamespace(url=url, path=path, cache=cache))
     module("homeassistant.helpers")
     module("homeassistant.helpers.config_validation", config_entry_only_config_schema=lambda domain: {"domain": domain})
@@ -108,6 +109,54 @@ class Entry:
     def add_update_listener(self, callback): return lambda: None
 
 
+class Resources:
+    """Model HA's lazy storage load and the res_type-to-type API boundary."""
+    def __init__(self, items=(), *, read_only=False):
+        self.stored = [dict(item) for item in items]
+        self.items = []
+        self.loaded = False
+        self.read_only = read_only
+        self.created = 0
+        self.updated = []
+        self.deleted = []
+
+    async def async_get_info(self):
+        await asyncio.sleep(0)
+        if not self.loaded:
+            self.items = [dict(item) for item in self.stored]
+            self.loaded = True
+        return {"resources": len(self.items)}
+
+    def async_items(self):
+        return self.items
+
+    async def async_create_item(self, data):
+        assert self.loaded and not self.read_only
+        self.created += 1
+        item = {"id": f"created_{self.created}", "url": data["url"], "type": data["res_type"]}
+        self.items.append(item)
+        return item
+
+    async def async_update_item(self, item_id, data):
+        assert self.loaded and not self.read_only
+        self.updated.append(item_id)
+        item = next(item for item in self.items if item["id"] == item_id)
+        item.update(url=data["url"], type=data["res_type"])
+        return item
+
+    async def async_delete_item(self, item_id):
+        assert self.loaded and not self.read_only
+        self.deleted.append(item_id)
+        self.items = [item for item in self.items if item["id"] != item_id]
+
+
+def frontend_hass(items=(), *, mode="storage"):
+    resources = Resources(items, read_only=mode != "storage")
+    return types.SimpleNamespace(
+        data={"lovelace": types.SimpleNamespace(resources=resources, resource_mode=mode)},
+        added_urls=[], http=types.SimpleNamespace(async_register_static_paths=AsyncMock()))
+
+
 class AdapterTests(unittest.IsolatedAsyncioTestCase):
     async def test_translated_action_errors_keep_their_reason(self):
         entry, hub = self.entry_with_hub()
@@ -137,15 +186,80 @@ class AdapterTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(error.exception.translation_key, "capture_full")
 
     async def test_bundled_card_registered_once(self):
-        hass = types.SimpleNamespace(data={}, added_urls=[], http=types.SimpleNamespace(async_register_static_paths=AsyncMock()))
+        hass = frontend_hass()
         self.assertTrue(await integration.async_setup(hass, {}))
         self.assertTrue(await integration.async_setup(hass, {}))
         hass.http.async_register_static_paths.assert_awaited_once()
-        self.assertEqual(len(hass.added_urls), 1)
-        self.assertTrue(hass.added_urls[0].startswith('/devialet_expert_core_infinity/devialet-control-card.js?v='))
+        resources = hass.data["lovelace"].resources
+        self.assertEqual(resources.created, 1)
+        self.assertEqual(resources.items[0]["type"], "module")
+        self.assertTrue(resources.items[0]["url"].startswith('/devialet_expert_core_infinity/devialet-control-card.js?v='))
+        self.assertEqual(hass.added_urls, [])
         registered = hass.http.async_register_static_paths.call_args.args[0][0]
         self.assertEqual(Path(registered.path).parts[-2:], ('frontend', 'devialet-control-card.js'))
         self.assertTrue(registered.cache)
+
+    async def test_resource_loads_before_inspection_and_updates_own_entry(self):
+        url = '/devialet_expert_core_infinity/devialet-control-card.js'
+        other = {"id":"other", "url":"/local/other-card.js", "type":"module"}
+        external = {"id":"external", "url":"https://example.invalid"+url, "type":"module"}
+        hass = frontend_hass([other, external, {"id":"own", "url":url+'?v=old', "type":"js"}])
+        await integration.async_setup(hass, {})
+        resources = hass.data["lovelace"].resources
+        self.assertEqual(resources.created, 0)
+        self.assertEqual(resources.updated, ["own"])
+        self.assertEqual(resources.items[:2], [other, external])
+        self.assertEqual(resources.items[2]["type"], "module")
+        self.assertNotEqual(resources.items[2]["url"], url+'?v=old')
+
+    async def test_concurrent_frontend_registration_has_one_route_and_resource(self):
+        hass = frontend_hass()
+        await asyncio.gather(*(integration.async_setup(hass, {}) for _ in range(5)))
+        hass.http.async_register_static_paths.assert_awaited_once()
+        self.assertEqual(hass.data["lovelace"].resources.created, 1)
+
+    async def test_frontend_resource_failure_can_retry_without_registering_route_twice(self):
+        hass = frontend_hass()
+        resources = hass.data["lovelace"].resources
+        with patch.object(resources, "async_create_item", AsyncMock(side_effect=OSError("storage busy"))):
+            with self.assertRaises(OSError): await integration.async_setup(hass, {})
+        await integration.async_setup(hass, {})
+        hass.http.async_register_static_paths.assert_awaited_once()
+        self.assertEqual(resources.created, 1)
+
+    async def test_duplicate_own_resources_are_deduplicated(self):
+        url = '/devialet_expert_core_infinity/devialet-control-card.js'
+        hass = frontend_hass([{"id":"a", "url":url, "type":"module"},
+                              {"id":"b", "url":url+'?v=old', "type":"module"}])
+        await integration.async_setup(hass, {})
+        resources = hass.data["lovelace"].resources
+        self.assertEqual(len(resources.items), 1)
+        self.assertEqual(resources.deleted, ["b"])
+
+    async def test_yaml_resource_config_is_never_changed(self):
+        hass = frontend_hass(mode="yaml")
+        with self.assertLogs(integration.__name__+'.frontend', level='WARNING') as logs:
+            await integration.async_setup(hass, {})
+        self.assertIn('type: module', logs.output[0])
+        await integration.async_setup(hass, {})
+        resources = hass.data["lovelace"].resources
+        self.assertEqual(resources.items, [])
+        self.assertEqual(resources.created, 0)
+
+    async def test_yaml_existing_module_needs_no_extra_global_script(self):
+        item = {"url":"/devialet_expert_core_infinity/devialet-control-card.js?v=manual", "type":"module"}
+        hass = frontend_hass([item], mode="yaml")
+        await integration.async_setup(hass, {})
+        self.assertEqual(hass.data["lovelace"].resources.items, [item])
+        self.assertEqual(hass.added_urls, [])
+
+    async def test_remove_entry_removes_only_own_resource(self):
+        other = {"id":"other", "url":"/local/other.js", "type":"module"}
+        hass = frontend_hass([other])
+        await integration.async_setup(hass, {})
+        await integration.async_remove_entry(hass, Entry())
+        await integration.async_remove_entry(hass, Entry())
+        self.assertEqual(hass.data["lovelace"].resources.items, [other])
 
     async def test_config_flow_passive_and_invalid(self):
         flow = flow_module.ExpertConfigFlow()
@@ -241,9 +355,9 @@ class AdapterTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_setup_unload_real_loopback(self):
         entry = Entry()
-        hass = types.SimpleNamespace(config_entries=types.SimpleNamespace(
-            async_forward_entry_setups=AsyncMock(), async_unload_platforms=AsyncMock(return_value=True)),
-            bus=types.SimpleNamespace(async_listen_once=lambda event, handler: lambda: None))
+        hass = frontend_hass()
+        hass.config_entries = types.SimpleNamespace(async_forward_entry_setups=AsyncMock(), async_unload_platforms=AsyncMock(return_value=True))
+        hass.bus = types.SimpleNamespace(async_listen_once=lambda event, handler: lambda: None)
         with patch.object(integration, "ExpertHub", side_effect=lambda settings: wire.ExpertHub(settings, bind_host="127.0.0.1", status_port=0)):
             self.assertTrue(await integration.async_setup_entry(hass, entry))
         self.assertTrue(entry.runtime_data.hub.snapshot()["receiver_active"])

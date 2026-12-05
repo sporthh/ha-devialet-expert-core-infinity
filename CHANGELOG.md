@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.3.2 — dashboard card resource registration
+
+- Register the bundled card as a Lovelace JavaScript module instead of a global extra script, so dashboard resource loading owns its lifecycle and ordering.
+- Load existing resources before inspection, update only this card’s URL/type, deduplicate its entries and serialize concurrent setup. Remove its stored entry when the integration is removed.
+- Preserve YAML-managed resource configuration and document the explicit module entry for that mode.
+- Add English/German/French setup-completion guidance to reload the browser once; emphasize the same step in the quick start.
+- Test real HTTP ES-module delivery, registration and duplicate imports in the browser, plus resource lifecycle and retry cases.
+
 ## 1.3.1 — icon and public documentation
 
 - Replace the generic icon with an AI-generated stylized low-profile amplifier and dial remote. Ship PNG exports, master artwork and generation provenance without the manufacturer photograph or logo.

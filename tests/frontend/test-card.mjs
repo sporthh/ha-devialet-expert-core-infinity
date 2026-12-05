@@ -1,23 +1,45 @@
 // SPDX-License-Identifier: MIT
 import { createRequire } from "node:module";
-import { fileURLToPath, pathToFileURL } from "node:url";
+import { fileURLToPath } from "node:url";
+import { createServer } from "node:http";
+import { readFile } from "node:fs/promises";
 import path from "node:path";
 import assert from "node:assert/strict";
 
 const root = path.dirname(fileURLToPath(import.meta.url));
 const require = createRequire(import.meta.url);
 const { chromium } = require("playwright");
+// A real local HTTP/module load matches dashboard resource delivery; file:// modules
+// would be blocked by browser CORS and classic scripts would hide module ordering.
+const project = path.resolve(root, "../..");
+const modules = new Map([
+  ["/tests/frontend/preview.html", {file:path.join(root,"preview.html"), type:"text/html; charset=utf-8"}],
+  ["/custom_components/devialet_expert_core_infinity/frontend/devialet-control-card.js", {
+    file:path.join(project,"custom_components/devialet_expert_core_infinity/frontend/devialet-control-card.js"), type:"text/javascript; charset=utf-8"}],
+]);
+const server = createServer(async (request,response) => {
+  const entry = modules.get(new URL(request.url,"http://127.0.0.1").pathname);
+  if (!entry) {response.writeHead(404);response.end();return;}
+  try {response.writeHead(200,{"Content-Type":entry.type,"Cache-Control":"no-store"});response.end(await readFile(entry.file));}
+  catch {response.writeHead(500);response.end();}
+});
 const browser = await chromium.launch({ ...(process.env.BROWSER_PATH ? { executablePath: process.env.BROWSER_PATH } : {}), headless: true });
 let checks = 0;
 try {
+  await new Promise(resolve=>server.listen(0,"127.0.0.1",resolve));
   const context = await browser.newContext({ viewport: { width: 650, height: 600 }, deviceScaleFactor: 1 });
   const page = await context.newPage();
   const errors = [];
   page.on("pageerror", error => errors.push(error.message));
-  const url = pathToFileURL(path.join(root, "preview.html")).href;
+  const url = `http://127.0.0.1:${server.address().port}/tests/frontend/preview.html`;
   await page.goto(url);
   const card = page.locator("devialet-control-card");
   await card.locator(".reading").waitFor();
+  assert.equal(await page.evaluate(()=>typeof customElements.get('devialet-control-card')), 'function'); checks++;
+  assert.equal(await page.evaluate(async()=>{
+    await import('/custom_components/devialet_expert_core_infinity/frontend/devialet-control-card.js?v=duplicate-check');
+    return window.customCards.filter(card=>card.type==='devialet-control-card').length;
+  }),1); checks++;
   assert.equal(await card.locator(".reading").textContent(), "−59,5 dB"); checks++;
   assert.equal(await card.locator(".source.active").textContent(), "TV"); checks++;
   assert.equal(await page.evaluate(() => demoCalls.length), 0); checks++;
@@ -257,4 +279,5 @@ try {
   console.log(`PASSED: ${checks} browser checks; light/dark/mobile screenshots saved. Mock HA only, no live commands.`);
 } finally {
   await browser.close();
+  if (server.listening) await new Promise(resolve=>server.close(resolve));
 }

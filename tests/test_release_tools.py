@@ -28,6 +28,7 @@ class ReleaseTests(unittest.TestCase):
             options = installed["options"]["step"]["init"]
             self.assertIn("capture_diagnostics", options["data_description"])
             self.assertIn("confirmation_timeout", installed["exceptions"])
+            self.assertTrue(installed["config"]["create_entry"]["default"])
 
     def test_public_allowlist_excludes_local_history_and_tools(self):
         build = load("build_zip")

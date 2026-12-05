@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: MIT
-/* Devialet Control Card 1.3.1 — standalone Home Assistant custom card. */
+/* Devialet Control Card 1.3.2 — standalone Home Assistant custom card. */
 (() => {
   "use strict";
-  const VERSION = "1.3.1";
+  const VERSION = "1.3.2";
   const known = (entity) => entity && !["unknown", "unavailable", ""].includes(entity.state);
   const numeric = (value) => (typeof value === "number" || (typeof value === "string" && value.trim() !== ""))
     && Number.isFinite(Number(value)) ? Number(value) : null;

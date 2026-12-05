@@ -11,7 +11,7 @@ from homeassistant.helpers import config_validation as cv
 from .const import DEFAULTS, DOMAIN
 from .protocol import Settings
 from .transport import ExpertHub
-from .frontend import async_register_card
+from .frontend import async_register_card, async_remove_card
 
 PLATFORMS = [Platform.SWITCH, Platform.SELECT, Platform.NUMBER, Platform.SENSOR,
              Platform.BINARY_SENSOR, Platform.BUTTON]
@@ -37,6 +37,7 @@ async def async_setup(hass, config):
 
 
 async def async_setup_entry(hass, entry):
+    await async_register_card(hass)
     settings = settings_for(entry)
     coordinator = DataUpdateCoordinator(hass, _LOGGER, config_entry=entry, name=DOMAIN)
     hub = ExpertHub(settings)
@@ -68,3 +69,7 @@ async def async_unload_entry(hass, entry):
         await entry.runtime_data.hub.async_close()
         return True
     return False
+
+
+async def async_remove_entry(hass, entry):
+    await async_remove_card(hass)

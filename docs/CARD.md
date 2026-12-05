@@ -2,7 +2,7 @@
 
 Die Integration enthält eine eigene Dashboard-Karte mit Power-Taste, einzelnen Tasten für die freigegebenen Eingänge, großem tatsächlichem dB-Wert und einem Regler über die volle Kartenbreite. Aktive Quelle und Power-Zustand werden aus den HA-Entitäten übernommen. Helles/dunkles HA-Design und schmale Mobilansichten werden unterstützt.
 
-**Keine weitere Kartenbibliothek und keine JavaScript-Datei zum separaten Kopieren.** Beim Laden der Integration wird die mitgelieferte Datei über den eingebauten HA-HTTP-/Frontendmechanismus registriert. Sie erscheint automatisch als `custom:devialet-control-card`. Es wird kein zusätzlicher Server oder Port gestartet.
+**Keine weitere Kartenbibliothek und keine JavaScript-Datei zum separaten Kopieren.** Beim Laden der Integration wird die mitgelieferte Datei über HA ausgeliefert und in der normalen Dashboard-Ressourcenverwaltung als JavaScript-Modul registriert. Die Registrierung wird bei Updates aktualisiert; erneutes Laden erzeugt keine doppelten Einträge. Sie erscheint automatisch als `custom:devialet-control-card`. Es wird kein zusätzlicher Server oder Port gestartet. Nur im erweiterten Modus mit YAML-verwalteten Ressourcen ist der unten beschriebene manuelle Ressourceneintrag erforderlich.
 
 ## Update und Karte anlegen
 
@@ -92,3 +92,23 @@ Die Karte wurde lokal in einem isolierten Edge-Browser mit simulierten HA-Zustä
 Karte und Karteneditor verwenden automatisch die Sprache des angemeldeten HA-Benutzers: Deutsch, Englisch oder Französisch, einschließlich Varianten wie de-CH, en-GB und fr-CA. Eine andere Sprache fällt auf Englisch zurück. Ein HA-Sprachwechsel aktualisiert die Texte auch auf einer bereits geöffneten Karte. Das Zahlenformat wird unabhängig davon aus den HA-Formateinstellungen übernommen.
 
 Eigene Titel, Untertitel und Eingangsnamen werden nicht übersetzt. Der Standard-Untertitel ist CORE INFINITY, keine automatische Modellabfrage. Hinweise, Beschriftungen, eigene Fehlermeldungen, Tooltips und Screenreader-Texte sind übersetzt; vom Server gelieferte Fehlertexte bleiben als solche erhalten. Integrationsfehler verwenden die HA-Übersetzungsschlüssel.
+
+## Erweiterter Fall: Ressourcen über YAML
+
+Ist `lovelace.resource_mode` auf `yaml` gestellt, verwaltet HA die Ressourcen nicht über die UI. Die Integration verändert diese Konfiguration nicht automatisch. In die vorhandene Ressourcenliste aufnehmen:
+
+```yaml
+lovelace:
+  resource_mode: yaml
+  resources:
+    - url: /devialet_expert_core_infinity/devialet-control-card.js?v=1.3.2
+      type: module
+```
+
+Vorhandene andere Ressourcen beibehalten. Danach Dashboard-Ressourcen neu laden (Aktion `lovelace.reload_resources`) oder HA neu starten und anschließend die Browserseite vollständig neu laden. Bei späteren Kartenupdates den Versionsparameter entsprechend aktualisieren. Der Modulpfad wird von der eingerichteten Integration bereitgestellt; es muss keine Datei nach `www` kopiert werden.
+
+## Registrierung und Browser-Neuladen
+
+Die Installation über den Marketplace allein richtet noch keinen Integrationseintrag ein. Erst nach Einrichtung unter Geräte & Dienste wird die Karte bereitgestellt. Nach dem erstmaligen Laden oder nach einem Update muss der geöffnete Browser die neue Ressource laden; einmaliges vollständiges Neuladen ist dafür normal und wird auch auf der Abschlussseite der Einrichtung erklärt. Die Karte heißt im Katalog **Devialet Control**.
+
+Beim Löschen des Integrationseintrags entfernt die Integration nur ihren eigenen Eintrag aus der normalen gespeicherten Ressourcenverwaltung. Andere Kartenressourcen bleiben erhalten. Einen selbst verwalteten YAML-Eintrag beim Deinstallieren ebenfalls selbst entfernen.

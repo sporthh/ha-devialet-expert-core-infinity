@@ -185,8 +185,16 @@ NAMES = {
 }
 
 
+SETUP_COMPLETE = {
+    "en": "Setup saved. Once the integration has finished loading, **reload this browser page once** so it can load the new dashboard card. Then choose **Add card → Devialet Control** in the dashboard editor. In the Companion app, reopen the dashboard or refresh its frontend. If your dashboard resources are managed in YAML, add the module as described in the card guide.",
+    "de": "Einrichtung gespeichert. Sobald die Integration fertig geladen ist, **diese Browserseite einmal neu laden**, damit die neue Dashboard-Karte geladen wird. Danach im Dashboard-Editor **Karte hinzufügen → Devialet Control** wählen. In der Companion-App das Dashboard neu öffnen oder das Frontend aktualisieren. Bei Ressourcenverwaltung über YAML das Modul wie in der Kartenanleitung eintragen.",
+    "fr": "Configuration enregistrée. Une fois l’intégration chargée, **actualisez cette page une fois** pour charger la nouvelle carte du tableau de bord. Dans l’éditeur, choisissez ensuite **Ajouter une carte → Devialet Control**. Dans l’application Companion, rouvrez le tableau de bord ou actualisez l’interface. Si les ressources sont gérées en YAML, ajoutez le module comme indiqué dans le guide de la carte.",
+}
+
+
 def translations():
     for language, data in {"en": build(), "de": build(True), "fr": build_fr()}.items():
+        data["config"]["create_entry"] = {"default": SETUP_COMPLETE[language]}
         data["exceptions"] = {key: {"message": message} for key, message in ERRORS[language].items()}
         for form in (data["config"]["step"]["user"], data["options"]["step"]["init"]):
             form["data"].update({k: v for k, v in LABELS[language].items() if k in form["data"]})
@@ -203,6 +211,6 @@ if __name__ == "__main__":
     (TARGET / "translations").mkdir(exist_ok=True)
     for language, data in translations():
         text = json.dumps(data, indent=2, ensure_ascii=False) + "\n"
-        (TARGET / "translations" / f"{language}.json").write_text(text, encoding="utf-8")
+        (TARGET / "translations" / f"{language}.json").write_text(text, encoding="utf-8", newline="\n")
         if language == "en":
-            (TARGET / "strings.json").write_text(text, encoding="utf-8")
+            (TARGET / "strings.json").write_text(text, encoding="utf-8", newline="\n")
