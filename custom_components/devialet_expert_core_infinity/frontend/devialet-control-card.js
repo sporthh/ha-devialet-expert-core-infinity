@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: MIT
-/* Devialet Control Card 1.3.5 — standalone Home Assistant custom card. */
+/* Devialet Control Card 1.3.6 — standalone Home Assistant custom card. */
 (() => {
   "use strict";
-  const VERSION = "1.3.5";
+  const VERSION = "1.3.6";
   const known = (entity) => entity && !["unknown", "unavailable", ""].includes(entity.state);
   const numeric = (value) => (typeof value === "number" || (typeof value === "string" && value.trim() !== ""))
     && Number.isFinite(Number(value)) ? Number(value) : null;
@@ -405,6 +405,20 @@
         event.stopPropagation();
         if (range.disabled) return;
         const value = numeric(native ? event.detail?.value : range.value);
+        if (native && value === null) {
+          // HA panend emits this before value-changed reads the slider's value.
+          // Do not write the observed value back in the middle of that sequence.
+          const ending = this._endingSlide = {};
+          queueMicrotask(() => {
+            if (this._endingSlide !== ending || this._range !== range) return;
+            this._endingSlide = null;
+            this._dragging = false;
+            this._preview = null;
+            this._refresh(); // A cancelled gesture has no following commit.
+          });
+          return;
+        }
+        this._endingSlide = null;
         this._dragging = value !== null;
         this._preview = value;
         if (this._dragging) {
@@ -415,6 +429,7 @@
       range.addEventListener(native ? 'value-changed' : 'change', event => {
         event.stopPropagation();
         if (range.disabled) return;
+        this._endingSlide = null;
         this._dragging = false;
         this._preview = null;
         this._setVolume(numeric(native ? event.detail?.value : range.value));

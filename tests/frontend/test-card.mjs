@@ -342,13 +342,28 @@ try {
   assert.equal(await page.evaluate(()=>demoCalls.length),0);checks++;
   assert.match(await card.locator('.notice').textContent(),/Ziel: −62,5/);checks++;
   assert.equal(await card.locator('.reading').textContent(),'−59,5 dB');checks++;
-  await card.locator('ha-control-slider').evaluate(s=>s.dispatchEvent(new CustomEvent('slider-moved',{detail:{value:undefined},bubbles:true,composed:true})));
-  assert.equal(await page.evaluate(()=>demoCalls.length),0);checks++;
-  await card.locator('ha-control-slider').evaluate(s=>s.dispatchEvent(new CustomEvent('value-changed',{detail:{value:-62.5},bubbles:true,composed:true})));
+  // Actual HA panend sequence reads this.value AFTER notifying slider-moved.
+  // The card must not overwrite that property between these synchronous events.
+  assert.equal(await card.locator('ha-control-slider').evaluate(s=>{
+    s.value=-62.5;
+    s.dispatchEvent(new CustomEvent('slider-moved',{detail:{value:undefined},bubbles:true,composed:true}));
+    const committed=s.value;
+    s.dispatchEvent(new CustomEvent('value-changed',{detail:{value:s.value},bubbles:true,composed:true}));
+    return committed;
+  }),-62.5);checks++;
   assert.deepEqual(await page.evaluate(()=>demoCalls),[{domain:'number',service:'set_value',data:{entity_id:'number.devialet_volume_db',value:-62.5}}]);checks++;
   await card.locator('ha-control-slider').evaluate(s=>s.dispatchEvent(new CustomEvent('value-changed',{detail:{value:-62.5},bubbles:true,composed:true})));
   assert.equal(await page.evaluate(()=>demoCalls.length),1);checks++;
   await card.locator('ha-control-slider').evaluate(s=>s.dispatchEvent(new CustomEvent('value-changed',{detail:{value:0},bubbles:true,composed:true})));
+  assert.equal(await page.evaluate(()=>demoCalls.length),1);checks++;
+  // Cancel without a commit restores observed state after the event turn, sending nothing.
+  await card.locator('ha-control-slider').evaluate(async s=>{
+    s.value=-70;
+    s.dispatchEvent(new CustomEvent('slider-moved',{detail:{value:-70}}));
+    s.dispatchEvent(new CustomEvent('slider-moved',{detail:{value:undefined}}));
+    await Promise.resolve();
+  });
+  assert.equal(await card.locator('ha-control-slider').evaluate(s=>s.value),-62.5);checks++;
   assert.equal(await page.evaluate(()=>demoCalls.length),1);checks++;
   await page.evaluate(()=>{demoHass.states[demoIds.power].state='off';refreshDemo();});
   assert.equal(await card.locator('ha-control-slider').evaluate(s=>s.disabled),true);checks++;

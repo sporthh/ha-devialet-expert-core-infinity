@@ -67,7 +67,7 @@ UDP status arrives on **45454**; commands use **45455** to the amplifier. For VL
 
 ## Manual installation, updates and removal
 
-Manual installation: extract `Devialet-Expert-Core-Infinity-HA-1.3.5.zip`, copy `custom_components/devialet_expert_core_infinity` to `/config/custom_components/`, restart HA and add the integration.
+Manual installation: extract `Devialet-Expert-Core-Infinity-HA-1.3.6.zip`, copy `custom_components/devialet_expert_core_infinity` to `/config/custom_components/`, restart HA and add the integration.
 
 Update through the Marketplace and restart when prompted. To remove it, delete the integration entry, uninstall it from the Marketplace (or remove the manually installed component folder), restart HA and remove its dashboard cards.
 

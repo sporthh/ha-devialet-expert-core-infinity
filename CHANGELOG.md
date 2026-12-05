@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.3.6 — native slider commit fix
+
+- Fix volume drag release reverting to the old value: HA emits the end-of-movement event immediately before reading the slider value for its commit event. Defer cancellation cleanup until after that synchronous sequence instead of overwriting the pending target.
+- Reproduce the actual property-read/event ordering in the regression test, including cancellation without a command. Keep live observed volume and all command limits unchanged.
+
 ## 1.3.5 — touch-friendly HA volume slider
 
 - Use Home Assistant’s native ha-control-slider when registered, with a 44px touch surface, dB units, half-dB steps and configured bounds.
