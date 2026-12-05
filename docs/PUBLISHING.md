@@ -1,6 +1,6 @@
 # Veröffentlichung im Home Assistant Marketplace
 
-Vorbereitetes Repository: `ha-devialet-expert-core-infinity`, MIT, Integration `devialet_expert_core_infinity`, Version 1.2.1. GitHub-Owner ist `sporthh`; die Links sind für https://github.com/sporthh/ha-devialet-expert-core-infinity eingerichtet. Git-Push, GitHub-Release und Aufnahme in den zentralen Katalog sind getrennte Schritte.
+Vorbereitetes Repository: `ha-devialet-expert-core-infinity`, MIT, Integration `devialet_expert_core_infinity`, Version 1.3.0. GitHub-Owner ist `sporthh`; die Links sind für https://github.com/sporthh/ha-devialet-expert-core-infinity eingerichtet. Git-Push, GitHub-Release und Aufnahme in den zentralen Katalog sind getrennte Schritte.
 
 ## 1. Repository vervollständigen
 
@@ -22,7 +22,7 @@ Die README enthält zwei offizielle My-Home-Assistant-Buttons: Repository im eig
 
 Die vorbereitete GitHub-Action führt hassfest, die HACS-Validierung ohne ignorierte Prüfungen und die lokalen Python-/Browserprüfungen aus. Für die Katalogaufnahme müssen die echten entfernten Prüfläufe erfolgreich sein. Den tatsächlichen Status der Läufe unter Actions prüfen; lokale Tests ersetzen diese Läufe nicht.
 
-Nach erfolgreichen Prüfungen einen vollständigen GitHub-Release mit Tag **1.2.1** anlegen. Ein Tag allein reicht nicht. Als manuelles Installationsartefakt kann das HA-ZIP beigefügt werden. `hacs.json` verwendet bewusst keinen ZIP-Release: Der Marketplace liest den normalen Repository-Ordner `custom_components/devialet_expert_core_infinity`, in dem alle Laufzeitdateien inklusive Karte, Icon und Lizenz liegen.
+Nach erfolgreichen Prüfungen einen vollständigen GitHub-Release mit Tag **1.3.0** anlegen. Ein Tag allein reicht nicht. Als manuelles Installationsartefakt kann das HA-ZIP beigefügt werden. `hacs.json` verwendet bewusst keinen ZIP-Release: Der Marketplace liest den normalen Repository-Ordner `custom_components/devialet_expert_core_infinity`, in dem alle Laufzeitdateien inklusive Karte, Icon und Lizenz liegen.
 
 Danach den Repository-Button auf einer eigenen HA-Instanz testen, Core Infinity-Gerät passiv prüfen und Steuerbefehle erst nach Abgleich freigeben. Der private Prototyp muss vorher entfernt und HA neu gestartet werden, damit UDP 45454 frei wird. Die absichtlich neue Kennung migriert keine bisherigen Entitäten.
 

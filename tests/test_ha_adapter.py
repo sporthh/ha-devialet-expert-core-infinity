@@ -68,6 +68,7 @@ def install_doubles():
     module("homeassistant.components.frontend", add_extra_js_url=lambda hass, url: hass.added_urls.append(url))
     module("homeassistant.components.http", StaticPathConfig=lambda url, path, cache: types.SimpleNamespace(url=url, path=path, cache=cache))
     module("homeassistant.helpers")
+    module("homeassistant.helpers.config_validation", config_entry_only_config_schema=lambda domain: {"domain": domain})
     platform = StrEnum("Platform", {key.upper(): key for key in ("switch", "select", "number", "sensor", "binary_sensor", "button")})
     module("homeassistant.const", Platform=platform, EVENT_HOMEASSISTANT_STOP="homeassistant_stop")
     module("homeassistant.core", callback=lambda fn: fn)

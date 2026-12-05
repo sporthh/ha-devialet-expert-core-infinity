@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.3.0 — flexible input display
+
+- Add an independent visual-editor input filter and 1–6 columns, with a responsive three-column limit on narrow cards. Use current device names by default and let card height grow with the number of inputs.
+- Test 12/15 inputs, display subsets, renamed inputs, permission boundaries and long labels.
+- Fix hassfest findings: config-entry-only configuration schema and explicit HTTP dependency. Add catalog categories/connectivity; run browser CI on supported Ubuntu 24.04 with current Node 24 actions.
+
 ## 1.2.1 — localization and clearer diagnostics
 
 - Add English, German and French to the card and visual editor, following the current HA user language with English fallback. Respect independent number-format settings.

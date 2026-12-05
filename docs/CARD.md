@@ -27,6 +27,23 @@ Die Integration enthält eine eigene Dashboard-Karte mit Power-Taste, einzelnen 
 
 6. Titel und Untertitel bei Bedarf ändern und speichern. In einem Dashboard mit Abschnitten die Karte auf eine passende Breite setzen. Der Lautstärkeregler nutzt immer die volle **Kartenbreite**, unabhängig davon, wie breit der Dashboard-Abschnitt ist.
 
+## Sichtbare Eingänge und Spalten
+
+Im visuellen Editor unter **„Auf dieser Karte angezeigte Eingänge“** nur die gewünschten Eingänge auswählen. Das ist unabhängig von den **„Geprüften Eingangsnummern“** in den Integrationsoptionen: Die Karte blendet Tasten aus, sie erteilt keine Steuerfreigaben. Leere Kartenauswahl bedeutet alle in der Integration freigegebenen Eingänge.
+
+Die Beschriftung übernimmt den aktuell vom Verstärker gemeldeten Namen. Die Anzahl ist nicht auf drei oder zwölf festgelegt: Die Implementierung unterstützt Befehlsnummern 0–14. Weitere vom Status gemeldete Datensätze werden dadurch nicht automatisch steuerbar. Wird ein Eingang nach der Freigabe umbenannt, muss seine Steuerzuordnung in der Integration erneut geprüft werden; der Kartenfilter bleibt auf seine Nummer bezogen.
+
+**„Eingangsspalten“** bestimmt die maximale Anzahl pro Reihe (1–6, Standard 4); zusätzliche Knöpfe erscheinen darunter. Auf schmalen Karten werden höchstens drei Spalten verwendet. Die Kartenhöhe wächst mit und der Lautstärkeregler bleibt unter allen Eingängen über die volle Breite.
+
+Optional im YAML, jeweils mit den eigenen Eingangsnummern:
+
+```yaml
+source_slots: [0, 3, 7]
+columns: 3
+```
+
+Für diesen Modus `sources:` weglassen, damit Namen aus der Integration übernommen werden. `sources:` bleibt als erweiterte YAML-Vorgabe für eigene Beschriftungen/Symbole verfügbar. Ändert man die Eingangsauswahl im visuellen Editor, ersetzt dieser eine bisherige manuelle `sources:`-Liste durch die dynamische Auswahl.
+
 ## Verhalten
 
 - **Power:** Bei „Ein“ wird Standby angefordert, bei „Standby“ wird eingeschaltet. Fehlt der frische Power-Status, kann der optionale Aufweckknopf einen expliziten Einschaltbefehl senden. Ohne Aufweckentität bleibt die Power-Taste in diesem Fall gesperrt.

@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: MIT
-/* Devialet Control Card 1.2.1 — standalone Home Assistant custom card. */
+/* Devialet Control Card 1.3.0 — standalone Home Assistant custom card. */
 (() => {
   "use strict";
-  const VERSION = "1.2.1";
+  const VERSION = "1.3.0";
   const known = (entity) => entity && !["unknown", "unavailable", ""].includes(entity.state);
   const numeric = (value) => (typeof value === "number" || (typeof value === "string" && value.trim() !== ""))
     && Number.isFinite(Number(value)) ? Number(value) : null;
@@ -47,7 +47,13 @@
     "field_observed_source_entity": "Reported input (sensor, optional)",
     "field_observed_volume_entity": "Reported volume (sensor, optional)",
     "field_wake_entity": "Wake (button, optional)",
-    "description": "Power, input buttons and a dB slider with observed device status."
+    "description": "Power, input buttons and a dB slider with observed device status.",
+    "field_source_slots": "Inputs shown on this card",
+    "source_slots_help": "Leave empty to show all inputs enabled in the integration. A selection only filters this card; it does not enable commands. Names come from the device.",
+    "field_columns": "Input columns (1–6)",
+    "columns_help": "Maximum columns on a wide card (default: 4). Narrow cards use at most three columns.",
+    "source_slot": "Input {slot}",
+    "invalid_layout": "Devialet card: select unique input numbers 0–14 and an integer column count from 1 to 6."
   },
   "de": {
     "invalid_entity": "Devialet-Karte: {field} muss eine {domain}-Entität enthalten.",
@@ -85,7 +91,13 @@
     "field_observed_source_entity": "Gemeldeter Eingang (Sensor, optional)",
     "field_observed_volume_entity": "Gemeldete Lautstärke (Sensor, optional)",
     "field_wake_entity": "Aufwecken (Knopf, optional)",
-    "description": "Power, Quellentasten und dB-Regler mit beobachtetem Gerätestatus."
+    "description": "Power, Quellentasten und dB-Regler mit beobachtetem Gerätestatus.",
+    "field_source_slots": "Auf dieser Karte angezeigte Eingänge",
+    "source_slots_help": "Leer lassen, um alle in der Integration freigegebenen Eingänge anzuzeigen. Die Auswahl filtert nur diese Karte und gibt keine Steuerbefehle frei. Namen stammen vom Gerät.",
+    "field_columns": "Eingangsspalten (1–6)",
+    "columns_help": "Maximale Spaltenzahl auf einer breiten Karte (Standard: 4). Schmale Karten verwenden höchstens drei Spalten.",
+    "source_slot": "Eingang {slot}",
+    "invalid_layout": "Devialet-Karte: eindeutige Eingangsnummern 0–14 und eine ganze Spaltenzahl von 1 bis 6 wählen."
   },
   "fr": {
     "invalid_entity": "Carte Devialet : {field} doit désigner une entité {domain}.",
@@ -123,7 +135,13 @@
     "field_observed_source_entity": "Entrée signalée (capteur, facultatif)",
     "field_observed_volume_entity": "Volume signalé (capteur, facultatif)",
     "field_wake_entity": "Réveil (bouton, facultatif)",
-    "description": "Alimentation, boutons d’entrée et curseur en dB avec retour d’état de l’appareil."
+    "description": "Alimentation, boutons d’entrée et curseur en dB avec retour d’état de l’appareil.",
+    "field_source_slots": "Entrées affichées sur cette carte",
+    "source_slots_help": "Laisser vide pour afficher toutes les entrées autorisées dans l’intégration. La sélection filtre uniquement cette carte et n’autorise aucune commande. Les noms proviennent de l’appareil.",
+    "field_columns": "Colonnes d’entrées (1–6)",
+    "columns_help": "Nombre maximal de colonnes sur une carte large (par défaut : 4). Les cartes étroites utilisent au maximum trois colonnes.",
+    "source_slot": "Entrée {slot}",
+    "invalid_layout": "Carte Devialet : sélectionner des numéros d’entrée uniques de 0 à 14 et un nombre entier de colonnes de 1 à 6."
   }
 };
   const language = hass => {
@@ -150,6 +168,35 @@
     if (entry) entry.description = translate(hass, "description");
   };
 
+  const selectedSlots = config => (config.source_slots ?? config.sources?.map(source => source.slot) ?? []).map(String);
+  const enabledSources = (hass, config) => {
+    const options = hass?.states?.[config.source_entity]?.attributes?.options;
+    const seen = new Set();
+    return (Array.isArray(options) ? options : []).flatMap(option => {
+      const slot = slotOf(option);
+      if (slot === null || slot > 14 || seen.has(slot)) return [];
+      seen.add(slot);
+      const name = option.replace(/^\s*\d+\s*:\s*/, "");
+      const icon = /roon/i.test(name) ? "mdi:music-note" : /phono/i.test(name) ? "mdi:record-player"
+        : /^tv$/i.test(name) ? "mdi:television" : "mdi:audio-input-stereo-minijack";
+      return [{slot, name, icon}];
+    });
+  };
+  const sourceChoices = (hass, config) => {
+    const choices = new Map((config.sources || []).map(source => [source.slot, source]));
+    const reported = hass?.states?.[config.observed_source_entity]?.attributes?.reported_channels || {};
+    for (const [key, name] of Object.entries(reported)) {
+      const slot = Number(key);
+      if (Number.isInteger(slot) && slot >= 0 && slot < 15 && typeof name === "string") choices.set(slot, {slot, name});
+    }
+    for (const source of enabledSources(hass, config)) choices.set(source.slot, source);
+    for (const key of selectedSlots(config)) {
+      const slot = Number(key);
+      if (!choices.has(slot)) choices.set(slot, {slot, name:translate(hass,"source_slot",{slot}), fallback:true});
+    }
+    return [...choices.values()].sort((a,b) => a.slot-b.slot);
+  };
+
   class DevialetControlCard extends HTMLElement {
     static getConfigElement() { return document.createElement("devialet-control-card-editor"); }
     static getStubConfig() {
@@ -171,15 +218,22 @@
           throw new Error(this._t("invalid_entity", {field:key, domain}));
       }
       const sources = config.sources ?? [];
-      if (!Array.isArray(sources) || (config.sources !== undefined && !sources.length) || sources.length > 15
+      if (!Array.isArray(sources) || sources.length > 15
         || sources.some(s => !Number.isInteger(s.slot) || s.slot < 0 || s.slot > 14 || typeof s.name !== "string" || !s.name.trim())
         || new Set(sources.map(s => s.slot)).size !== sources.length)
         throw new Error(this._t("invalid_sources"));
+      const sourceSlots = config.source_slots ?? [];
+      const validSlot = slot => (typeof slot === "number" || typeof slot === "string")
+        && /^([0-9]|1[0-4])$/.test(String(slot));
+      if (!Array.isArray(sourceSlots) || sourceSlots.some(slot => !validSlot(slot))
+        || new Set(sourceSlots.map(String)).size !== sourceSlots.length
+        || (config.columns !== undefined && (!Number.isInteger(config.columns) || config.columns < 1 || config.columns > 6)))
+        throw new Error(this._t("invalid_layout"));
       for (const [key, domain] of [["wake_entity", "button"], ["observed_volume_entity", "sensor"], ["observed_source_entity", "sensor"]]) {
         if (config[key] && (typeof config[key] !== "string" || !config[key].startsWith(`${domain}.`)))
           throw new Error(this._t("invalid_entity", {field:key, domain}));
       }
-      this._config = { name: "Devialet Expert", subtitle: "CORE INFINITY", ...config, sources };
+      this._config = { name: "Devialet Expert", subtitle: "CORE INFINITY", ...config, sources, source_slots:sourceSlots.map(String) };
       this._build();
       this._refresh();
     }
@@ -193,21 +247,22 @@
     _t(key, values) { return translate(this._hass, key, values); }
     _db(value) { return dbText(value, this._hass); }
 
-    getCardSize() { return 7; }
-    getGridOptions() { return { columns: 12, min_columns: 6, rows: 7, min_rows: 7 }; }
+    getCardSize() {
+      const height = this.getBoundingClientRect().height;
+      return height ? Math.ceil(height / 50) : 7 + Math.max(0, Math.ceil((this._sources?.length || 0) / (this._config?.columns || 4)) - 1) * 2;
+    }
+    getGridOptions() { return { columns: 12, min_columns: 6, rows: "auto" }; }
 
     _sourceDefinitions() {
-      if (this._config.sources.length) return this._config.sources;
-      const options = this._state(this._config.source_entity)?.attributes?.options;
-      const seen = new Set();
-      return (Array.isArray(options) ? options : []).flatMap(option => {
-        const slot = slotOf(option);
-        if (slot === null || slot > 14 || seen.has(slot)) return [];
-        seen.add(slot);
-        const name = option.replace(/^\s*\d+\s*:\s*/, "");
-        const icon = /roon/i.test(name) ? "mdi:music-note" : /phono/i.test(name) ? "mdi:record-player"
-          : /^tv$/i.test(name) ? "mdi:television" : "mdi:audio-input-stereo-minijack";
-        return [{ slot, name, icon }];
+      const candidates = this._config.sources.length ? this._config.sources : enabledSources(this._hass, this._config);
+      const selected = this._config.source_slots;
+      if (!selected.length) return candidates;
+      this._sourceNames = this._sourceNames || new Map();
+      for (const source of sourceChoices(this._hass, this._config)) if (!source.fallback) this._sourceNames.set(source.slot, source);
+      return selected.map(key => {
+        const slot = Number(key);
+        return candidates.find(source => source.slot === slot) || this._sourceNames.get(slot)
+          || {slot, name:this._t("source_slot", {slot})};
       });
     }
 
@@ -219,7 +274,9 @@
       this._sources = definitions;
       const sources = this._q(".sources");
       sources.replaceChildren();
-      sources.style.setProperty("--source-count", Math.max(1, Math.min(definitions.length, 4)));
+      const columns = Math.max(1, Math.min(definitions.length, this._config.columns || 4));
+      sources.style.setProperty("--source-count", columns);
+      sources.style.setProperty("--mobile-source-count", Math.min(columns, 3));
       for (const source of definitions) {
         const button = document.createElement("button");
         button.type = "button";
@@ -264,7 +321,7 @@
             background:var(--ha-card-background,var(--card-background-color,#fff)); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:7px;
             color:var(--secondary-text-color,#60727f); transition:background .15s,border-color .15s; }
           .source ha-icon { --mdc-icon-size:24px; width:24px; height:24px; }
-          .source span { font-size:13px; font-weight:550; text-align:center; line-height:1.25; }
+          .source span { overflow-wrap:anywhere; max-width:100%; min-width:0; font-size:13px; font-weight:550; text-align:center; line-height:1.25; }
           .source.active { border-color:color-mix(in srgb,var(--dc-accent) 40%,transparent); background:color-mix(in srgb,var(--dc-accent) 11%,var(--ha-card-background,var(--card-background-color,#fff))); color:var(--dc-accent); }
           .source.active::after { content:""; position:absolute; top:8px; right:9px; width:5px; height:5px; border-radius:50%; background:currentColor; }
           .volume-section { margin-top:26px; }
@@ -279,7 +336,7 @@
           .limits { display:flex; justify-content:space-between; gap:12px; color:var(--secondary-text-color,#71818d); font-size:11px; font-variant-numeric:tabular-nums; }
           .notice { margin-top:13px; min-height:17px; color:var(--secondary-text-color,#71818d); font-size:12px; line-height:1.4; }
           .notice.error { color:var(--error-color,#c43b3b); }
-          @container (max-width:360px) { ha-card { padding:19px; } h2 { font-size:20px; } .power { width:52px; height:52px; } .reading { font-size:25px; } .sources { gap:7px; } .source span { font-size:12px; } }
+          @container (max-width:360px) { ha-card { padding:19px; } h2 { font-size:20px; } .power { width:52px; height:52px; } .reading { font-size:25px; } .sources { gap:7px; grid-template-columns:repeat(var(--mobile-source-count,3),minmax(0,1fr)); } .source span { font-size:12px; } }
           @media (prefers-reduced-motion:reduce) { button { transition:none !important; } }
         </style>
         <ha-card>
@@ -452,16 +509,15 @@
         const note = this._note = document.createElement("p");
         note.style.cssText = "color:var(--secondary-text-color);font-size:13px;line-height:1.5;margin:0 0 16px";
         this._form = document.createElement("ha-form");
-        this._form.schema = [
-          { name: "name", selector: { text: {} } },
-          { name: "subtitle", selector: { text: {} } },
-          ...[["power_entity", "switch"], ["source_entity", "select"], ["volume_entity", "number"],
-              ["observed_source_entity", "sensor"], ["observed_volume_entity", "sensor"], ["wake_entity", "button"]]
-            .map(([name, domain]) => ({ name, required: ["power_entity", "source_entity", "volume_entity"].includes(name), selector: { entity: { domain } } })),
-        ];
         this._form.addEventListener("value-changed", event => {
           event.stopPropagation();
-          const value = { ...this._config, ...event.detail.value };
+          const submitted = event.detail.value;
+          const value = { ...this._config, ...submitted };
+          if (Object.hasOwn(submitted, "source_slots")) {
+            if (JSON.stringify(selectedSlots(this._config)) !== JSON.stringify(submitted.source_slots || [])) delete value.sources;
+            if (!submitted.source_slots?.length) delete value.source_slots;
+          }
+          if (value.columns === null || value.columns === "") delete value.columns;
           for (const key of ["wake_entity", "observed_source_entity", "observed_volume_entity"])
             if (!value[key]) delete value[key];
           this._config = value;
@@ -469,11 +525,23 @@
         });
         this.shadowRoot.append(note, this._form);
       }
+      const options = sourceChoices(this._hass, this._config).map(source => ({value:String(source.slot), label:`${source.slot}: ${source.name}`}));
+      this._form.schema = [
+          { name: "name", selector: { text: {} } },
+          { name: "subtitle", selector: { text: {} } },
+          ...[["power_entity", "switch"], ["source_entity", "select"], ["volume_entity", "number"],
+              ["observed_source_entity", "sensor"], ["observed_volume_entity", "sensor"], ["wake_entity", "button"]]
+            .map(([name, domain]) => ({ name, required: ["power_entity", "source_entity", "volume_entity"].includes(name), selector: { entity: { domain } } })),
+          { name: "source_slots", selector: {select: {multiple:true, options}} },
+          { name: "columns", selector: {number: {min:1, max:6, step:1, mode:"box"}} },
+        ];
       this.lang = language(this._hass);
       this._note.textContent = translate(this._hass, "editor_note");
       this._form.computeLabel = field => translate(this._hass, `field_${field.name}`);
+      this._form.computeHelper = field => field.name === "source_slots" ? translate(this._hass,"source_slots_help")
+        : field.name === "columns" ? translate(this._hass,"columns_help") : undefined;
       this._form.hass = this._hass;
-      this._form.data = this._config;
+      this._form.data = {...this._config, source_slots:selectedSlots(this._config)};
     }
   }
 

@@ -169,6 +169,67 @@ try {
     },language);
     assert.ok(error.startsWith(part)); checks++;
   }
+  // Many device inputs: exact custom names, configurable subset, columns and editor.
+  await page.goto(url);
+  await page.evaluate(() => {
+    const options=Array.from({length:15},(_,slot)=>`${slot}: LongInputName_${String(slot).padStart(2,'0')}`);
+    options[2]='2: Entrée étoile';
+    demoHass.states[demoIds.source]={state:options[0],attributes:{options}};
+    demoHass.states[demoIds.observedSource]={state:options[0],attributes:{reported_channels:Object.fromEntries(options.map(option=>[option.split(':')[0],option.slice(option.indexOf(':')+2)]))}};
+    document.querySelector('devialet-control-card').setConfig({power_entity:demoIds.power,source_entity:demoIds.source,volume_entity:demoIds.volume,observed_source_entity:demoIds.observedSource,columns:4});
+    refreshDemo();
+  });
+  assert.equal(await card.locator('.source').count(),15); checks++;
+  assert.equal(await card.locator('[data-slot="2"]').textContent(),'Entrée étoile'); checks++;
+  assert.equal(await card.locator('[data-slot="14"]').textContent(),'LongInputName_14'); checks++;
+  assert.equal(await card.locator('.sources').evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length),4); checks++;
+  assert.equal(await card.evaluate(el=>el.getGridOptions().rows),'auto'); checks++;
+  await page.evaluate(()=>{
+    const c=document.querySelector('devialet-control-card');c.setConfig({...c._config,source_slots:[0,2,11],columns:2});refreshDemo();
+  });
+  assert.equal(await card.locator('.source').count(),3); checks++;
+  assert.equal(await card.locator('[data-slot="14"]').count(),0); checks++;
+  assert.equal(await card.locator('.sources').evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length),2); checks++;
+  await card.locator('[data-slot="11"]').click();
+  assert.equal(await page.evaluate(()=>demoCalls.at(-1).data.option),'11: LongInputName_11'); checks++;
+  await page.evaluate(()=>{
+    demoHass.states[demoIds.source].attributes.options=demoHass.states[demoIds.source].attributes.options.map(option=>option.startsWith('11:')?'11: New device name':option);refreshDemo();
+  });
+  assert.equal(await card.locator('[data-slot="11"]').textContent(),'New device name'); checks++;
+  await page.evaluate(()=>{
+    demoHass.states[demoIds.source].attributes.options=['0: LongInputName_00'];refreshDemo();
+  });
+  assert.equal(await card.locator('[data-slot="11"]').isDisabled(),true); checks++;
+  assert.equal(await page.evaluate(()=>demoCalls.length),1); checks++;
+  // The display filter never grants integration permissions and stays editable offline.
+  assert.deepEqual(await page.evaluate(()=>{
+    const e=customElements.get('devialet-control-card').getConfigElement();
+    e.setConfig({power_entity:demoIds.power,source_entity:demoIds.source,volume_entity:demoIds.volume,observed_source_entity:demoIds.observedSource,sources:[{slot:0,name:'Custom label'}]});e.hass=demoHass;
+    const form=e.shadowRoot.querySelector('ha-form');
+    const choices=form.schema.find(field=>field.name==='source_slots').selector.select.options;
+    let changed;e.addEventListener('config-changed',event=>changed=event.detail.config);
+    form.dispatchEvent(new CustomEvent('value-changed',{detail:{value:{source_slots:['2','11'],columns:2}}}));
+    return {count:choices.length,label:choices.find(choice=>choice.value==='2').label,selected:changed.source_slots,columns:changed.columns,manualOverride:!!changed.sources};
+  }),{count:15,label:'2: Entrée étoile',selected:['2','11'],columns:2,manualOverride:false}); checks++;
+  for(const config of [{source_slots:[0,0]},{source_slots:[15]},{source_slots:[true]},{columns:0},{columns:7},{columns:2.5}]) {
+    assert.equal(await page.evaluate(config=>{
+      const c=document.createElement('devialet-control-card');
+      try{c.setConfig({power_entity:demoIds.power,source_entity:demoIds.source,volume_entity:demoIds.volume,...config});return false;}catch{return true;}
+    },config),true);checks++;
+  }
+  // Twelve inputs fit a narrow card, even with long labels and a six-column request.
+  await page.evaluate(()=>{
+    const options=Array.from({length:12},(_,slot)=>`${slot}: LongInputName_${String(slot).padStart(2,'0')}`);
+    demoHass.states[demoIds.source].attributes.options=options;
+    const c=document.querySelector('devialet-control-card');c.setConfig({...c._config,source_slots:[],columns:6});refreshDemo();
+  });
+  assert.equal(await card.locator('.source').count(),12);checks++;
+  await page.setViewportSize({width:360,height:800});
+  assert.equal(await card.locator('.sources').evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length),3);checks++;
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);checks++;
+  assert.equal(await card.evaluate(el=>el.shadowRoot.querySelector('.sources').scrollWidth<=el.shadowRoot.querySelector('.sources').clientWidth),true);checks++;
+  await card.screenshot({path:path.join(root,'../../docs/images/preview-inputs.png')});
+  await page.setViewportSize({width:650,height:600});
   // Fresh demo for screenshots in light and dark themes.
   await page.goto(url);
   await card.locator(".reading").waitFor();

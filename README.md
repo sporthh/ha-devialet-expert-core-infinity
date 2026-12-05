@@ -27,7 +27,7 @@ The first public release is being prepared at [sporthh/ha-devialet-expert-core-i
 
 The first button opens this repository in **your own HA Marketplace**; review and confirm installation there. The second starts integration setup after installation. No credentials are sent to this repository.
 
-Manual fallback: extract `Devialet-Expert-Core-Infinity-HA-1.2.1.zip` and copy `custom_components/devialet_expert_core_infinity` to `/config/custom_components/`. Restart Home Assistant, then add **Devialet Expert Core Infinity** under Settings → Devices & services.
+Manual fallback: extract `Devialet-Expert-Core-Infinity-HA-1.3.0.zip` and copy `custom_components/devialet_expert_core_infinity` to `/config/custom_components/`. Restart Home Assistant, then add **Devialet Expert Core Infinity** under Settings → Devices & services.
 
 **Switching from the private prototype:** remove its integration entry and `/config/custom_components/devialet_expert_local`, then restart HA before installing this integration. The new domain is deliberately independent; old configuration, entity IDs and card references are not migrated. Configure the new entities in the card editor.
 
@@ -47,7 +47,7 @@ The suggested maximum of -30 dB is a starting point, not a guaranteed safe acous
 
 ## Dashboard card
 
-Reload the browser after installation/update. Add **Devialet Control** to a dashboard and select the power switch, input select and dB number entities in the visual editor. Optional observed-value sensors preserve feedback when control is disabled. Assign the **Wake** button to allow power-on without a fresh status. No separate frontend resource is required. [Card instructions](docs/CARD.md).
+Reload the browser after installation/update. Add **Devialet Control** to a dashboard and select the power switch, input select and dB number entities in the visual editor. Optional observed-value sensors preserve feedback when control is disabled. Assign the **Wake** button to allow power-on without a fresh status. Choose the inputs to display in the card editor, independently of integration control permissions. An empty display selection shows all enabled inputs. The card uses device-reported names, supports multiple rows, and allows 1–6 columns (at most three on narrow cards). No separate frontend resource is required. [Card instructions](docs/CARD.md).
 
 ## Updates, removal and diagnostics
 
