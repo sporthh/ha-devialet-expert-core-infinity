@@ -19,9 +19,11 @@ Power, input selection and absolute volume in dB for Devialet Expert amplifiers 
 
 [![Open the repository in your Home Assistant Marketplace](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=sporthh&repository=ha-devialet-expert-core-infinity&category=integration)
 
+**Step 2 — only after installation and a Home Assistant restart:**
+
 [![Set up Devialet Expert Core Infinity](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=devialet_expert_core_infinity)
 
-The first button opens the repository in your own HA Marketplace; confirm installation there. The second opens setup after installation. No separate Python installation or additional runtime packages are needed.
+The first button opens the repository in your own HA Marketplace; confirm installation there. **The second button only starts configuration; it does not install the integration.** Install first, restart Home Assistant (a browser refresh is not sufficient), then use the second button on that same HA instance. If HA reports that UI configuration is unsupported, check whether **Devialet Expert Core Infinity** appears under **Devices & services → Add integration**. If it is absent or setup still fails, check the HA logs for `devialet_expert_core_infinity` or `config_flow`; an unavailable or failed-to-load component can produce this message. No separate Python installation or additional runtime packages are needed.
 
 ### Enable control after setup
 
