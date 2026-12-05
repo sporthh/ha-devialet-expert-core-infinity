@@ -1,0 +1,150 @@
+{
+  "title": "Devialet Expert Core Infinity",
+  "config": {
+    "step": {
+      "user": {
+        "title": "Devialet Expert Core Infinity",
+        "description": "La configuration écoute uniquement sur UDP 45454 et n’envoie rien. -30 dB est une suggestion prudente, pas un niveau garanti sans risque. Les commandes restent désactivées au départ.",
+        "data": {
+          "host": "Adresse IPv4 du Devialet",
+          "name": "Nom de l’appareil",
+          "volume_min": "Volume cible minimal (dB)",
+          "volume_max": "Volume cible maximal (dB)",
+          "stale_seconds": "Expiration de l’état après (secondes)",
+          "command_timeout": "Délai de confirmation (secondes)",
+          "accept_da_status": "Autoriser le format d’état alternatif (Da)"
+        },
+        "data_description": {
+          "host": "Adresse IPv4 réelle de l’amplificateur. L’adresse d’exemple est fictive.",
+          "volume_min": "Volume cible le plus bas que cette intégration peut envoyer. Cette limite ne s’applique pas aux autres commandes.",
+          "volume_max": "Volume cible le plus élevé que cette intégration peut envoyer. -30 dB est une suggestion, pas un niveau d’écoute garanti sans risque.",
+          "stale_seconds": "Sans retour d’état valide pendant ce délai, l’état devient indisponible au lieu d’être indiqué en veille.",
+          "command_timeout": "Délai d’attente de l’état demandé après une commande. Son expiration ne prouve pas que la commande n’a pas été exécutée.",
+          "accept_da_status": "Activer uniquement pour les paquets d’état Da de 598 octets, par exemple si le diagnostic indique da_profile_not_enabled. Ce format est vérifié structurellement, sans CRC applicatif confirmé."
+        }
+      }
+    },
+    "error": {
+      "invalid_settings": "Vérifier l’adresse IPv4, les limites de volume et les délais. Volume : de -96 à 0 dB par pas de 0,5 dB ; minimum ≤ maximum. Délais : de 1 à 60 secondes."
+    },
+    "abort": {
+      "single_instance_allowed": "Un seul récepteur Expert est autorisé par instance Home Assistant.",
+      "already_configured": "Déjà configuré."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Paramètres Devialet",
+        "description": "Vérifier d’abord la réception UDP et l’état réel de l’appareil. Les numéros d’entrée signalés ne confirment pas automatiquement leur correspondance avec les commandes. N’autoriser durablement que les entrées vérifiées. Modifier l’adresse IP réinitialise toutes les autorisations de commande.",
+        "data": {
+          "host": "Adresse IPv4 du Devialet",
+          "volume_min": "Volume cible minimal (dB)",
+          "volume_max": "Volume cible maximal (dB)",
+          "stale_seconds": "Expiration de l’état après (secondes)",
+          "command_timeout": "Délai de confirmation (secondes)",
+          "allow_commands": "Autoriser les commandes",
+          "capture_diagnostics": "Diagnostic avancé des paquets",
+          "accept_da_status": "Autoriser le format d’état alternatif (Da)",
+          "source_slots": "Numéros d’entrée vérifiés"
+        },
+        "data_description": {
+          "host": "Adresse IPv4 réelle de l’amplificateur. L’adresse d’exemple est fictive.",
+          "volume_min": "Volume cible le plus bas que cette intégration peut envoyer. Cette limite ne s’applique pas aux autres commandes.",
+          "volume_max": "Volume cible le plus élevé que cette intégration peut envoyer. -30 dB est une suggestion, pas un niveau d’écoute garanti sans risque.",
+          "stale_seconds": "Sans retour d’état valide pendant ce délai, l’état devient indisponible au lieu d’être indiqué en veille.",
+          "command_timeout": "Délai d’attente de l’état demandé après une commande. Son expiration ne prouve pas que la commande n’a pas été exécutée.",
+          "allow_commands": "Autoriser l’alimentation, le choix d’entrée et le volume. Laisser désactivé jusqu’à la vérification des valeurs signalées sur l’appareil.",
+          "capture_diagnostics": "Pour le dépannage uniquement. Conserve en mémoire jusqu’à 3 paquets automatiques et 8 paquets mémorisés manuellement. Les données brutes peuvent contenir des noms ou identifiants d’appareil et sont incluses dans le diagnostic téléchargé. Le rechargement efface la capture. Aucune commande supplémentaire n’est envoyée.",
+          "accept_da_status": "Activer uniquement pour les paquets d’état Da de 598 octets, par exemple si le diagnostic indique da_profile_not_enabled. Ce format est vérifié structurellement, sans CRC applicatif confirmé.",
+          "source_slots": "Ne sélectionner que les numéros d’entrée dont la commande a été vérifiée sur l’amplificateur. Les noms proviennent de l’appareil et ne sont pas traduits."
+        }
+      }
+    },
+    "error": {
+      "invalid_settings": "Vérifier l’adresse IPv4, les limites de volume et les délais. Volume : de -96 à 0 dB par pas de 0,5 dB ; minimum ≤ maximum. Délais : de 1 à 60 secondes."
+    }
+  },
+  "entity": {
+    "switch": {
+      "power": {
+        "name": "Alimentation"
+      }
+    },
+    "number": {
+      "volume_db": {
+        "name": "Volume dB"
+      }
+    },
+    "select": {
+      "source": {
+        "name": "Entrée"
+      }
+    },
+    "button": {
+      "wake": {
+        "name": "Réveiller"
+      },
+      "capture_packet": {
+        "name": "Mémoriser un paquet d’état pour le diagnostic"
+      }
+    },
+    "binary_sensor": {
+      "status_fresh": {
+        "name": "Retour d’état récent"
+      }
+    },
+    "sensor": {
+      "observed_volume": {
+        "name": "Volume signalé"
+      },
+      "observed_source": {
+        "name": "Entrée signalée"
+      },
+      "udp_packets": {
+        "name": "Paquets UDP reçus"
+      },
+      "last_valid_packet": {
+        "name": "Dernier retour d’état valide"
+      }
+    }
+  },
+  "exceptions": {
+    "control_disabled": {
+      "message": "Les commandes sont désactivées. Les autoriser dans les options après vérification sur l’appareil."
+    },
+    "receiver_unavailable": {
+      "message": "Le récepteur UDP n’est pas prêt."
+    },
+    "command_busy": {
+      "message": "Une autre commande est déjà en cours."
+    },
+    "invalid_command": {
+      "message": "Commande ou valeur non valide. Vérifier les limites de volume et les entrées autorisées."
+    },
+    "fresh_status_required": {
+      "message": "Un état récent indiquant que l’amplificateur est allumé est nécessaire."
+    },
+    "source_not_enabled": {
+      "message": "Cette entrée n’est pas autorisée ou a été renommée."
+    },
+    "confirmation_timeout": {
+      "message": "Commande envoyée, mais l’état cible n’a pas été observé à temps. Ne pas répéter la commande à l’aveugle."
+    },
+    "send_failed": {
+      "message": "Échec de l’envoi UDP. Une partie de la commande a peut-être déjà été transmise."
+    },
+    "command_failed": {
+      "message": "La commande n’a pas pu aboutir. Consulter le diagnostic de l’intégration."
+    },
+    "capture_unavailable": {
+      "message": "Activer le diagnostic des paquets bruts et attendre un paquet avant de le marquer."
+    },
+    "capture_full": {
+      "message": "Huit paquets sont déjà marqués. Télécharger le diagnostic, puis recharger l’intégration pour vider la capture."
+    },
+    "port_unavailable": {
+      "message": "Impossible d’utiliser le port UDP 45454. Vérifier qu’aucune autre intégration ou sonde Devialet ne l’occupe sur ce système HA. Ne pas forcer le partage du port."
+    }
+  }
+}

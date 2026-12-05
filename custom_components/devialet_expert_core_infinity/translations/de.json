@@ -1,0 +1,150 @@
+{
+  "title": "Devialet Expert Core Infinity",
+  "config": {
+    "step": {
+      "user": {
+        "title": "Devialet Expert Core Infinity",
+        "description": "Die Einrichtung lauscht ausschließlich auf UDP 45454 und sendet nichts. -30 dB ist ein konservativer Vorschlag, kein garantierter sicherer Pegel. Steuerung bleibt zunächst gesperrt.",
+        "data": {
+          "host": "Devialet IPv4-Adresse",
+          "name": "Gerätename",
+          "volume_min": "Minimaler Sollpegel (dB)",
+          "volume_max": "Maximaler Sollpegel (dB)",
+          "stale_seconds": "Status veraltet nach (Sekunden)",
+          "command_timeout": "Bestätigung abwarten (Sekunden)",
+          "accept_da_status": "Alternatives Statusformat (Da) zulassen"
+        },
+        "data_description": {
+          "host": "Tatsächliche IPv4-Adresse des Verstärkers. Die Beispieladresse ist ein Platzhalter.",
+          "volume_min": "Niedrigster Sollpegel, den diese Integration senden darf. Andere Steuerungen werden dadurch nicht begrenzt.",
+          "volume_max": "Höchster Sollpegel, den diese Integration senden darf. -30 dB ist ein Vorschlag, kein garantiert sicherer Hörpegel.",
+          "stale_seconds": "Nach dieser Zeit ohne gültige Geräterückmeldung wird der Zustand als nicht verfügbar angezeigt, statt als Standby.",
+          "command_timeout": "So lange wird nach einem Befehl auf den Zielzustand gewartet. Ein Timeout bedeutet nicht sicher, dass der Befehl nicht ausgeführt wurde.",
+          "accept_da_status": "Nur für 598-Byte-Statuspakete mit Da-Kennung aktivieren, etwa bei der Diagnosemeldung da_profile_not_enabled. Dieses alternative Format wird auf seine Struktur geprüft; eine Anwendungs-CRC ist nicht bestätigt."
+        }
+      }
+    },
+    "error": {
+      "invalid_settings": "IPv4-Adresse, Pegelgrenzen und Zeitwerte prüfen. Pegel: -96 bis 0 dB in 0,5-dB-Schritten; Minimum ≤ Maximum. Zeitwerte: 1 bis 60 Sekunden."
+    },
+    "abort": {
+      "single_instance_allowed": "Es ist nur ein Expert-Empfänger pro HA-Instanz erlaubt.",
+      "already_configured": "Bereits eingerichtet."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Devialet-Einstellungen",
+        "description": "Zuerst den UDP-Empfang am Gerät prüfen. Steuerung erst nach Prüfung am Gerät freigeben. Quellen sind gemeldete Slots, keine automatisch bestätigten Befehlszuordnungen. Nur gezielt geprüfte Quellen dauerhaft freigeben. Bei Änderung der IP werden alle Steuerfreigaben zurückgesetzt.",
+        "data": {
+          "host": "Devialet IPv4-Adresse",
+          "volume_min": "Minimaler Sollpegel (dB)",
+          "volume_max": "Maximaler Sollpegel (dB)",
+          "stale_seconds": "Status veraltet nach (Sekunden)",
+          "command_timeout": "Bestätigung abwarten (Sekunden)",
+          "allow_commands": "Steuerbefehle erlauben",
+          "capture_diagnostics": "Erweiterte Paketdiagnose",
+          "accept_da_status": "Alternatives Statusformat (Da) zulassen",
+          "source_slots": "Geprüfte Eingangsnummern"
+        },
+        "data_description": {
+          "host": "Tatsächliche IPv4-Adresse des Verstärkers. Die Beispieladresse ist ein Platzhalter.",
+          "volume_min": "Niedrigster Sollpegel, den diese Integration senden darf. Andere Steuerungen werden dadurch nicht begrenzt.",
+          "volume_max": "Höchster Sollpegel, den diese Integration senden darf. -30 dB ist ein Vorschlag, kein garantiert sicherer Hörpegel.",
+          "stale_seconds": "Nach dieser Zeit ohne gültige Geräterückmeldung wird der Zustand als nicht verfügbar angezeigt, statt als Standby.",
+          "command_timeout": "So lange wird nach einem Befehl auf den Zielzustand gewartet. Ein Timeout bedeutet nicht sicher, dass der Befehl nicht ausgeführt wurde.",
+          "allow_commands": "Power, Eingangswahl und Pegeländerungen erlauben. Bis zum Abgleich der gemeldeten Werte am Gerät ausgeschaltet lassen.",
+          "capture_diagnostics": "Nur zur Fehlersuche. Hält bis zu 3 automatische und 8 manuell gemerkte Pakete im Arbeitsspeicher. Rohdaten können Gerätenamen oder Kennungen enthalten und werden mit der Diagnose heruntergeladen. Neuladen leert die Aufnahme. Es werden keine zusätzlichen Befehle gesendet.",
+          "accept_da_status": "Nur für 598-Byte-Statuspakete mit Da-Kennung aktivieren, etwa bei der Diagnosemeldung da_profile_not_enabled. Dieses alternative Format wird auf seine Struktur geprüft; eine Anwendungs-CRC ist nicht bestätigt.",
+          "source_slots": "Nur Eingangsnummern auswählen, deren Steuerung am Verstärker geprüft wurde. Die Namen stammen vom Gerät und werden nicht übersetzt."
+        }
+      }
+    },
+    "error": {
+      "invalid_settings": "IPv4-Adresse, Pegelgrenzen und Zeitwerte prüfen. Pegel: -96 bis 0 dB in 0,5-dB-Schritten; Minimum ≤ Maximum. Zeitwerte: 1 bis 60 Sekunden."
+    }
+  },
+  "entity": {
+    "switch": {
+      "power": {
+        "name": "Betrieb"
+      }
+    },
+    "number": {
+      "volume_db": {
+        "name": "Lautstärke dB"
+      }
+    },
+    "select": {
+      "source": {
+        "name": "Eingang"
+      }
+    },
+    "button": {
+      "wake": {
+        "name": "Aufwecken"
+      },
+      "capture_packet": {
+        "name": "Statuspaket für Diagnose merken"
+      }
+    },
+    "binary_sensor": {
+      "status_fresh": {
+        "name": "Aktuelle Geräterückmeldung"
+      }
+    },
+    "sensor": {
+      "observed_volume": {
+        "name": "Gemeldete Lautstärke"
+      },
+      "observed_source": {
+        "name": "Gemeldeter Eingang"
+      },
+      "udp_packets": {
+        "name": "Empfangene UDP-Pakete"
+      },
+      "last_valid_packet": {
+        "name": "Letzte gültige Geräterückmeldung"
+      }
+    }
+  },
+  "exceptions": {
+    "control_disabled": {
+      "message": "Steuerung gesperrt. Nach Prüfung am Gerät in den Integrationsoptionen freigeben."
+    },
+    "receiver_unavailable": {
+      "message": "Der UDP-Empfänger ist nicht bereit."
+    },
+    "command_busy": {
+      "message": "Ein anderer Befehl läuft bereits."
+    },
+    "invalid_command": {
+      "message": "Ungültiger Befehl oder Wert. Pegelgrenzen und freigegebene Eingänge prüfen."
+    },
+    "fresh_status_required": {
+      "message": "Ein frischer Status bei eingeschaltetem Verstärker ist erforderlich."
+    },
+    "source_not_enabled": {
+      "message": "Die Quelle ist nicht freigegeben oder wurde umbenannt."
+    },
+    "confirmation_timeout": {
+      "message": "Befehl gesendet, Zielwert nicht rechtzeitig beobachtet. Nicht blind wiederholen."
+    },
+    "send_failed": {
+      "message": "UDP-Sendefehler. Teile des Befehls wurden möglicherweise bereits zugestellt."
+    },
+    "command_failed": {
+      "message": "Der Befehl konnte nicht abgeschlossen werden. Integrationsdiagnose prüfen."
+    },
+    "capture_unavailable": {
+      "message": "Rohpaket-Diagnose aktivieren und vor dem Markieren auf ein Paket warten."
+    },
+    "capture_full": {
+      "message": "Acht Pakete sind bereits markiert. Diagnose herunterladen; Neuladen der Integration leert die Aufnahme."
+    },
+    "port_unavailable": {
+      "message": "UDP 45454 kann nicht gebunden werden. Andere Devialet-Integration oder Probe auf diesem HA-System prüfen. Kein Socket-Sharing erzwingen."
+    }
+  }
+}

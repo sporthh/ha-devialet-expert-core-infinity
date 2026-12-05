@@ -1,0 +1,488 @@
+// SPDX-License-Identifier: MIT
+/* Devialet Control Card 1.2.1 — standalone Home Assistant custom card. */
+(() => {
+  "use strict";
+  const VERSION = "1.2.1";
+  const known = (entity) => entity && !["unknown", "unavailable", ""].includes(entity.state);
+  const numeric = (value) => (typeof value === "number" || (typeof value === "string" && value.trim() !== ""))
+    && Number.isFinite(Number(value)) ? Number(value) : null;
+  const slotOf = (value) => {
+    const match = typeof value === "string" && value.match(/^\s*(\d+)\s*:/);
+    return match ? Number(match[1]) : null;
+  };
+  const TEXT = {
+  "en": {
+    "invalid_entity": "Devialet card: {field} must reference a {domain} entity.",
+    "invalid_sources": "Devialet card: inputs need unique slots from 0 to 14 and a name.",
+    "input": "INPUT",
+    "input_label": "Input",
+    "volume": "VOLUME",
+    "volume_label": "Volume in decibels",
+    "observed_volume": "Reported volume",
+    "set_volume": "Set volume",
+    "target": "Target: {value} · apply on release",
+    "on": "On",
+    "standby": "Standby",
+    "unavailable": "Status unavailable",
+    "turn_off": "Switch to standby",
+    "turn_on": "Turn on",
+    "wake": "Wake",
+    "select_source": "Switch to {name}",
+    "source_blocked": "Input not enabled in the integration",
+    "maximum": "{value} max.",
+    "waiting": "Waiting for confirmation from the amplifier …",
+    "live": "Live device status · volume in {step} steps",
+    "standby_hint": "In standby · press Power to turn on",
+    "volume_unavailable": "Volume control unavailable",
+    "wake_hint": "No fresh status · Power sends a wake command",
+    "check_status": "Check entities and device status",
+    "missing_entities": "Select an entity or check its ID: {entities}",
+    "action_failed": "Action failed.",
+    "editor_note": "Select the three control entities. Reported-value sensors and Wake are optional. Input buttons use the enabled slots from your integration.",
+    "field_name": "Title",
+    "field_subtitle": "Subtitle",
+    "field_power_entity": "Power (switch)",
+    "field_source_entity": "Input (select)",
+    "field_volume_entity": "Volume dB (number)",
+    "field_observed_source_entity": "Reported input (sensor, optional)",
+    "field_observed_volume_entity": "Reported volume (sensor, optional)",
+    "field_wake_entity": "Wake (button, optional)",
+    "description": "Power, input buttons and a dB slider with observed device status."
+  },
+  "de": {
+    "invalid_entity": "Devialet-Karte: {field} muss eine {domain}-Entität enthalten.",
+    "invalid_sources": "Devialet-Karte: Quellen benötigen eindeutige Slots 0–14 und einen Namen.",
+    "input": "EINGANG",
+    "input_label": "Eingang",
+    "volume": "LAUTSTÄRKE",
+    "volume_label": "Lautstärke in Dezibel",
+    "observed_volume": "Gemeldete Lautstärke",
+    "set_volume": "Lautstärke einstellen",
+    "target": "Ziel: {value} · beim Loslassen übernehmen",
+    "on": "Eingeschaltet",
+    "standby": "Standby",
+    "unavailable": "Status nicht verfügbar",
+    "turn_off": "In Standby schalten",
+    "turn_on": "Einschalten",
+    "wake": "Aufwecken",
+    "select_source": "Zu {name} wechseln",
+    "source_blocked": "Quelle in der Integration nicht freigegeben",
+    "maximum": "{value} max.",
+    "waiting": "Bestätigung vom Verstärker abwarten …",
+    "live": "Gerätestatus live · Lautstärke in {step}-Schritten",
+    "standby_hint": "Im Standby · zum Einschalten Power drücken",
+    "volume_unavailable": "Lautstärkesteuerung nicht verfügbar",
+    "wake_hint": "Kein frischer Status · Power sendet einen Aufweckbefehl",
+    "check_status": "Entitäten und Gerätestatus prüfen",
+    "missing_entities": "Entität auswählen oder ID prüfen: {entities}",
+    "action_failed": "Aktion fehlgeschlagen.",
+    "editor_note": "Die drei Steuerentitäten auswählen. Beobachtungssensoren und Aufwecken sind optional. Die Eingangstasten verwenden die freigegebenen Slots deiner Integration.",
+    "field_name": "Titel",
+    "field_subtitle": "Untertitel",
+    "field_power_entity": "Betrieb (Schalter)",
+    "field_source_entity": "Eingang (Auswahl)",
+    "field_volume_entity": "Lautstärke dB (Zahl)",
+    "field_observed_source_entity": "Gemeldeter Eingang (Sensor, optional)",
+    "field_observed_volume_entity": "Gemeldete Lautstärke (Sensor, optional)",
+    "field_wake_entity": "Aufwecken (Knopf, optional)",
+    "description": "Power, Quellentasten und dB-Regler mit beobachtetem Gerätestatus."
+  },
+  "fr": {
+    "invalid_entity": "Carte Devialet : {field} doit désigner une entité {domain}.",
+    "invalid_sources": "Carte Devialet : chaque entrée doit avoir un numéro unique entre 0 et 14 et un nom.",
+    "input": "ENTRÉE",
+    "input_label": "Entrée",
+    "volume": "VOLUME",
+    "volume_label": "Volume en décibels",
+    "observed_volume": "Volume signalé",
+    "set_volume": "Régler le volume",
+    "target": "Cible : {value} · appliquer au relâchement",
+    "on": "Allumé",
+    "standby": "En veille",
+    "unavailable": "État indisponible",
+    "turn_off": "Mettre en veille",
+    "turn_on": "Allumer",
+    "wake": "Réveiller",
+    "select_source": "Passer à {name}",
+    "source_blocked": "Entrée non autorisée dans l’intégration",
+    "maximum": "{value} max.",
+    "waiting": "En attente de la confirmation de l’amplificateur…",
+    "live": "État de l’appareil en direct · volume par pas de {step}",
+    "standby_hint": "En veille · appuyer sur Power pour allumer",
+    "volume_unavailable": "Réglage du volume indisponible",
+    "wake_hint": "Aucun état récent · Power envoie une commande de réveil",
+    "check_status": "Vérifier les entités et l’état de l’appareil",
+    "missing_entities": "Sélectionner une entité ou vérifier son identifiant : {entities}",
+    "action_failed": "Échec de l’action.",
+    "editor_note": "Sélectionner les trois entités de commande. Les capteurs de retour d’état et le bouton de réveil sont facultatifs. Les boutons d’entrée utilisent les numéros autorisés dans votre intégration.",
+    "field_name": "Titre",
+    "field_subtitle": "Sous-titre",
+    "field_power_entity": "Alimentation (interrupteur)",
+    "field_source_entity": "Entrée (sélecteur)",
+    "field_volume_entity": "Volume dB (nombre)",
+    "field_observed_source_entity": "Entrée signalée (capteur, facultatif)",
+    "field_observed_volume_entity": "Volume signalé (capteur, facultatif)",
+    "field_wake_entity": "Réveil (bouton, facultatif)",
+    "description": "Alimentation, boutons d’entrée et curseur en dB avec retour d’état de l’appareil."
+  }
+};
+  const language = hass => {
+    const requested = hass?.language || hass?.locale?.language || "en";
+    const base = String(requested).toLowerCase().split(/[-_]/)[0];
+    return Object.hasOwn(TEXT, base) ? base : "en";
+  };
+  const translate = (hass, key, values = {}) =>
+    (TEXT[language(hass)][key] ?? TEXT.en[key] ?? key)
+      .replace(/\{(\w+)\}/g, (match, name) => String(values[name] ?? match));
+  const dbText = (value, hass) => {
+    if (value === null) return "—";
+    const format = hass?.locale?.number_format;
+    const formats = {comma_decimal:"en-US", decimal_comma:"de-DE", space_comma:"fr-FR", quote_decimal:"de-CH", none:"en-US"};
+    const locale = format === "system" ? undefined : formats[format] || hass?.locale?.language || hass?.language || "en";
+    const options = {minimumFractionDigits:1, maximumFractionDigits:1, useGrouping:false};
+    let number;
+    try { number = new Intl.NumberFormat(locale, options).format(value); }
+    catch { number = new Intl.NumberFormat("en", options).format(value); }
+    return `${number.replace("-", "−")} dB`;
+  };
+  const updateDescription = hass => {
+    const entry = window.customCards?.find(card => card.type === "devialet-control-card");
+    if (entry) entry.description = translate(hass, "description");
+  };
+
+  class DevialetControlCard extends HTMLElement {
+    static getConfigElement() { return document.createElement("devialet-control-card-editor"); }
+    static getStubConfig() {
+      return { type: "custom:devialet-control-card", name: "Devialet Expert",
+        power_entity: "switch.entitaet_waehlen", source_entity: "select.entitaet_waehlen", volume_entity: "number.entitaet_waehlen" };
+    }
+    constructor() {
+      super();
+      this.attachShadow({ mode: "open" });
+      this._busy = false;
+      this._dragging = false;
+      this._error = "";
+      this._genericError = false;
+    }
+
+    setConfig(config) {
+      for (const [key, domain] of [["power_entity", "switch"], ["source_entity", "select"], ["volume_entity", "number"]]) {
+        if (typeof config[key] !== "string" || !config[key].startsWith(`${domain}.`))
+          throw new Error(this._t("invalid_entity", {field:key, domain}));
+      }
+      const sources = config.sources ?? [];
+      if (!Array.isArray(sources) || (config.sources !== undefined && !sources.length) || sources.length > 15
+        || sources.some(s => !Number.isInteger(s.slot) || s.slot < 0 || s.slot > 14 || typeof s.name !== "string" || !s.name.trim())
+        || new Set(sources.map(s => s.slot)).size !== sources.length)
+        throw new Error(this._t("invalid_sources"));
+      for (const [key, domain] of [["wake_entity", "button"], ["observed_volume_entity", "sensor"], ["observed_source_entity", "sensor"]]) {
+        if (config[key] && (typeof config[key] !== "string" || !config[key].startsWith(`${domain}.`)))
+          throw new Error(this._t("invalid_entity", {field:key, domain}));
+      }
+      this._config = { name: "Devialet Expert", subtitle: "CORE INFINITY", ...config, sources };
+      this._build();
+      this._refresh();
+    }
+
+    set hass(value) {
+      this._hass = value;
+      updateDescription(value);
+      this._refresh();
+    }
+
+    _t(key, values) { return translate(this._hass, key, values); }
+    _db(value) { return dbText(value, this._hass); }
+
+    getCardSize() { return 7; }
+    getGridOptions() { return { columns: 12, min_columns: 6, rows: 7, min_rows: 7 }; }
+
+    _sourceDefinitions() {
+      if (this._config.sources.length) return this._config.sources;
+      const options = this._state(this._config.source_entity)?.attributes?.options;
+      const seen = new Set();
+      return (Array.isArray(options) ? options : []).flatMap(option => {
+        const slot = slotOf(option);
+        if (slot === null || slot > 14 || seen.has(slot)) return [];
+        seen.add(slot);
+        const name = option.replace(/^\s*\d+\s*:\s*/, "");
+        const icon = /roon/i.test(name) ? "mdi:music-note" : /phono/i.test(name) ? "mdi:record-player"
+          : /^tv$/i.test(name) ? "mdi:television" : "mdi:audio-input-stereo-minijack";
+        return [{ slot, name, icon }];
+      });
+    }
+
+    _renderSources() {
+      const definitions = this._sourceDefinitions();
+      const key = JSON.stringify(definitions);
+      if (key === this._sourceKey) return;
+      this._sourceKey = key;
+      this._sources = definitions;
+      const sources = this._q(".sources");
+      sources.replaceChildren();
+      sources.style.setProperty("--source-count", Math.max(1, Math.min(definitions.length, 4)));
+      for (const source of definitions) {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "source";
+        button.dataset.slot = source.slot;
+        const icon = document.createElement("ha-icon");
+        icon.setAttribute("icon", source.icon || "mdi:audio-input-stereo-minijack");
+        const label = document.createElement("span");
+        label.textContent = source.name;
+        button.append(icon, label);
+        button.addEventListener("click", () => this._selectSource(source.slot));
+        sources.append(button);
+      }
+    }
+
+    _build() {
+      this.shadowRoot.innerHTML = `
+        <style>
+          :host { display:block; container-type:inline-size; --dc-accent:var(--primary-color,#168bcc); }
+          * { box-sizing:border-box; }
+          ha-card { display:block; position:relative; overflow:hidden; padding:24px; border-radius:26px;
+            color:var(--primary-text-color,#202b34); border:1px solid var(--divider-color,#dce5eb);
+            background:radial-gradient(ellipse at 0% 0%,color-mix(in srgb,var(--dc-accent) 9%,transparent),transparent 65%),var(--ha-card-background,var(--card-background-color,#fff));
+            box-shadow:0 10px 32px rgb(20 45 65 / 5%); font-family:var(--paper-font-body1_-_font-family,Roboto,Arial,sans-serif); }
+          header { display:flex; align-items:center; justify-content:space-between; gap:18px; }
+          .eyebrow,.section-label { color:var(--secondary-text-color,#667784); font-size:11px; letter-spacing:.14em; font-weight:650; }
+          .eyebrow { margin-bottom:7px; }
+          h2 { margin:0; font-size:23px; line-height:1.25; font-weight:600; letter-spacing:-.03em; overflow-wrap:anywhere; }
+          .status { margin-top:10px; display:flex; align-items:center; gap:7px; color:var(--secondary-text-color,#667784); font-size:13px; }
+          .dot { height:7px; width:7px; border-radius:50%; flex:none; background:var(--disabled-text-color,#9ba7af); }
+          .dot.on { background:var(--dc-accent); box-shadow:0 0 0 4px color-mix(in srgb,var(--dc-accent) 10%,transparent); }
+          button { font:inherit; cursor:pointer; -webkit-tap-highlight-color:transparent; color:inherit; }
+          button:focus-visible,input:focus-visible { outline:3px solid var(--dc-accent); outline-offset:4px; }
+          button:disabled { cursor:default; opacity:.42; }
+          .power { flex:none; width:58px; height:58px; padding:0; display:grid; place-items:center; border-radius:50%;
+            border:1px solid var(--divider-color,#dae3e9); background:var(--secondary-background-color,#f3f6f8); transition:background .18s,border-color .18s; }
+          .power.on { color:var(--dc-accent); border-color:color-mix(in srgb,var(--dc-accent) 35%,transparent); background:color-mix(in srgb,var(--dc-accent) 12%,var(--ha-card-background,var(--card-background-color,#fff))); }
+          .power ha-icon { --mdc-icon-size:26px; width:26px; height:26px; }
+          .source-section { margin-top:26px; }
+          .sources { display:grid; grid-template-columns:repeat(var(--source-count,3),minmax(0,1fr)); gap:9px; margin-top:11px; }
+          .source { position:relative; min-height:80px; padding:13px 6px 12px; border:1px solid var(--divider-color,#dfe6eb); border-radius:17px;
+            background:var(--ha-card-background,var(--card-background-color,#fff)); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:7px;
+            color:var(--secondary-text-color,#60727f); transition:background .15s,border-color .15s; }
+          .source ha-icon { --mdc-icon-size:24px; width:24px; height:24px; }
+          .source span { font-size:13px; font-weight:550; text-align:center; line-height:1.25; }
+          .source.active { border-color:color-mix(in srgb,var(--dc-accent) 40%,transparent); background:color-mix(in srgb,var(--dc-accent) 11%,var(--ha-card-background,var(--card-background-color,#fff))); color:var(--dc-accent); }
+          .source.active::after { content:""; position:absolute; top:8px; right:9px; width:5px; height:5px; border-radius:50%; background:currentColor; }
+          .volume-section { margin-top:26px; }
+          .volume-heading { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+          .reading { font-size:28px; font-weight:550; letter-spacing:-.05em; font-variant-numeric:tabular-nums; white-space:nowrap; }
+          .range-wrap { display:flex; align-items:center; width:100%; min-height:44px; margin-top:6px; }
+          input[type=range] { --fill:0%; appearance:none; -webkit-appearance:none; width:100%; height:8px; margin:15px 0; border-radius:8px;
+            background:linear-gradient(to right,var(--dc-accent) 0%,var(--dc-accent) var(--fill),var(--divider-color,#dfe7ed) var(--fill),var(--divider-color,#dfe7ed) 100%); cursor:pointer; touch-action:pan-y; }
+          input[type=range]::-webkit-slider-thumb { appearance:none; width:22px; height:22px; border-radius:50%; border:3px solid var(--ha-card-background,var(--card-background-color,#fff)); background:var(--dc-accent); box-shadow:0 1px 5px rgb(0 0 0 / 20%); }
+          input[type=range]::-moz-range-thumb { width:17px; height:17px; border-radius:50%; border:3px solid var(--ha-card-background,var(--card-background-color,#fff)); background:var(--dc-accent); }
+          input:disabled { opacity:.35; cursor:default; }
+          .limits { display:flex; justify-content:space-between; gap:12px; color:var(--secondary-text-color,#71818d); font-size:11px; font-variant-numeric:tabular-nums; }
+          .notice { margin-top:13px; min-height:17px; color:var(--secondary-text-color,#71818d); font-size:12px; line-height:1.4; }
+          .notice.error { color:var(--error-color,#c43b3b); }
+          @container (max-width:360px) { ha-card { padding:19px; } h2 { font-size:20px; } .power { width:52px; height:52px; } .reading { font-size:25px; } .sources { gap:7px; } .source span { font-size:12px; } }
+          @media (prefers-reduced-motion:reduce) { button { transition:none !important; } }
+        </style>
+        <ha-card>
+          <header><div><div class="eyebrow"></div><h2></h2><div class="status"><span class="dot"></span><span id="status"></span></div></div>
+          <button class="power" type="button"><ha-icon icon="mdi:power"></ha-icon></button></header>
+          <section class="source-section"><div class="section-label"></div><div class="sources"></div></section>
+          <section class="volume-section">
+            <div class="volume-heading"><span class="section-label"></span><output class="reading"></output></div>
+            <div class="range-wrap"><input type="range"></div>
+            <div class="limits"><span id="minimum"></span><span id="maximum"></span></div>
+          </section><div class="notice" role="status" aria-live="polite"></div>
+        </ha-card>`;
+      this._q = s => this.shadowRoot.querySelector(s);
+      this._applyLabels();
+      this._q("h2").textContent = this._config.name;
+      this._q(".eyebrow").textContent = this._config.subtitle;
+      this._sourceKey = null;
+      this._renderSources();
+      this._q(".power").addEventListener("click", () => this._togglePower());
+      this._q("input").addEventListener("input", event => {
+        this._dragging = true;
+        this._preview = numeric(event.target.value);
+        this._paintRange(this._preview);
+        this._notice(this._t("target", {value:this._db(this._preview)}));
+      });
+      this._q("input").addEventListener("change", event => {
+        this._dragging = false;
+        const value = numeric(event.target.value);
+        this._preview = null;
+        this._setVolume(value);
+      });
+      this._q("input").addEventListener("pointercancel", () => { this._dragging = false; this._refresh(); });
+    }
+
+    _applyLabels() {
+      this._q(".source-section").setAttribute("aria-label", this._t("input_label"));
+      this._q(".source-section .section-label").textContent = this._t("input");
+      this._q(".volume-section").setAttribute("aria-label", this._t("volume_label"));
+      this._q(".volume-section .section-label").textContent = this._t("volume");
+      this._q(".reading").setAttribute("aria-label", this._t("observed_volume"));
+      this._q("input").setAttribute("aria-label", this._t("set_volume"));
+      this.shadowRoot.host.lang = language(this._hass);
+    }
+
+    _state(id) { return id ? this._hass?.states?.[id] : undefined; }
+    _values() {
+      const c = this._config;
+      const power = this._state(c.power_entity);
+      const select = this._state(c.source_entity);
+      const volume = this._state(c.volume_entity);
+      const observedSource = this._state(c.observed_source_entity);
+      const observedVolume = this._state(c.observed_volume_entity);
+      const rawSource = known(observedSource) ? observedSource.state : known(select) ? select.state : null;
+      const slot = slotOf(rawSource);
+      const name = this._sources.find(s => s.slot === slot)?.name || (rawSource ? rawSource.replace(/^\s*\d+\s*:\s*/, "") : "");
+      const db = numeric(known(observedVolume) ? observedVolume.state : known(volume) ? volume.state : null);
+      const minimum = numeric(volume?.attributes?.min);
+      const maximum = numeric(volume?.attributes?.max);
+      const step = numeric(volume?.attributes?.step) ?? .5;
+      const on = power?.state === "on";
+      const off = power?.state === "off";
+      return { power, select, volume, slot, name, db, minimum, maximum, step, on, off,
+        volumeReady: on && known(volume) && numeric(volume.state) !== null && minimum !== null && maximum !== null
+          && minimum >= -96 && maximum <= 0 && minimum < maximum && step > 0,
+        options: Array.isArray(select?.attributes?.options) ? select.attributes.options : [],
+        wakeReady: Boolean(this._state(c.wake_entity)) && this._state(c.wake_entity).state !== "unavailable" };
+    }
+
+    _refresh() {
+      if (!this._config || !this._hass || !this._q) return;
+      this._applyLabels();
+      this._renderSources();
+      const v = this._values();
+      this._q(".dot").classList.toggle("on", v.on);
+      this._q("#status").textContent = `${this._t(v.on ? "on" : v.off ? "standby" : "unavailable")}${v.name ? ` · ${v.name}` : ""}`;
+      const power = this._q(".power");
+      power.classList.toggle("on", v.on);
+      power.disabled = this._busy || (!v.on && !v.off && !v.wakeReady);
+      power.setAttribute("aria-pressed", v.on || v.off ? String(v.on) : "mixed");
+      power.setAttribute("aria-label", this._t(v.on ? "turn_off" : v.off ? "turn_on" : "wake"));
+      power.title = power.getAttribute("aria-label");
+      for (const button of this.shadowRoot.querySelectorAll(".source")) {
+        const slot = Number(button.dataset.slot);
+        const allowed = v.options.some(option => slotOf(option) === slot);
+        button.classList.toggle("active", v.slot === slot);
+        button.setAttribute("aria-pressed", String(v.slot === slot));
+        button.disabled = this._busy || !v.on || !known(v.select) || !allowed;
+        button.title = allowed ? this._t("select_source", {name:this._sources.find(s => s.slot === slot).name}) : this._t("source_blocked");
+      }
+      this._q(".reading").textContent = this._db(v.db);
+      const range = this._q("input");
+      range.disabled = this._busy || !v.volumeReady;
+      range.min = String(v.minimum ?? -96);
+      range.max = String(v.maximum ?? -30);
+      range.step = String(v.step);
+      if (!this._dragging || !v.volumeReady) {
+        this._dragging = false;
+        range.value = String(v.db ?? v.minimum ?? -96);
+        this._paintRange(numeric(range.value));
+      }
+      range.setAttribute("aria-valuetext", this._dragging ? this._db(this._preview) : this._db(v.db));
+      this._q("#minimum").textContent = this._db(v.minimum);
+      this._q("#maximum").textContent = v.maximum === null ? "—" : this._t("maximum", {value:this._db(v.maximum)});
+      if (this._dragging) this._notice(this._t("target", {value:this._db(this._preview)}));
+      else this._notice(this._error || (this._genericError ? this._t("action_failed") : this._t(this._busy ? "waiting" :
+        v.on && v.volumeReady ? "live" : v.off ? "standby_hint" : v.on ? "volume_unavailable" :
+        v.wakeReady ? "wake_hint" : "check_status", {step:this._db(.5)})), Boolean(this._error || this._genericError));
+      const missing = [this._config.power_entity, this._config.source_entity, this._config.volume_entity].filter(id => !this._state(id));
+      if (missing.length && !this._busy) this._notice(this._t("missing_entities", {entities:missing.join(", ")}), true);
+    }
+
+    _notice(text, error = false) {
+      this._q(".notice").textContent = text;
+      this._q(".notice").classList.toggle("error", error);
+    }
+
+    _paintRange(value) {
+      const range = this._q("input");
+      const min = Number(range.min), max = Number(range.max);
+      const fill = max > min && value !== null ? Math.min(100, Math.max(0, (value - min) / (max - min) * 100)) : 0;
+      range.style.setProperty("--fill", `${fill}%`);
+    }
+
+    async _call(domain, service, data) {
+      if (this._busy || !this._hass) return;
+      this._busy = true;
+      this._error = "";
+      this._genericError = false;
+      this._refresh();
+      try { await this._hass.callService(domain, service, data); }
+      catch (error) {
+        this._error = error?.message || (typeof error === "string" && error) || "";
+        this._genericError = !this._error;
+      }
+      finally { this._busy = false; this._refresh(); }
+    }
+
+    _togglePower() {
+      if (this._busy) return;
+      const v = this._values();
+      if (v.on) return this._call("switch", "turn_off", { entity_id: this._config.power_entity });
+      if (v.off) return this._call("switch", "turn_on", { entity_id: this._config.power_entity });
+      if (v.wakeReady) return this._call("button", "press", { entity_id: this._config.wake_entity });
+    }
+
+    _selectSource(slot) {
+      const v = this._values();
+      if (this._busy || !v.on || !known(v.select) || slot === v.slot) return;
+      const option = v.options.find(option => slotOf(option) === slot);
+      if (option) return this._call("select", "select_option", { entity_id: this._config.source_entity, option });
+    }
+
+    _setVolume(value) {
+      const v = this._values();
+      if (this._busy || !v.volumeReady || value === null || value < v.minimum || value > v.maximum || value * 2 !== Math.round(value * 2)) {
+        this._refresh(); return;
+      }
+      if (value === v.db) { this._refresh(); return; }
+      return this._call("number", "set_value", { entity_id: this._config.volume_entity, value });
+    }
+  }
+
+  class DevialetControlCardEditor extends HTMLElement {
+    constructor() { super(); this.attachShadow({ mode: "open" }); }
+    setConfig(config) { this._config = config; this._render(); }
+    set hass(value) { this._hass = value; updateDescription(value); this._render(); }
+    _render() {
+      if (!this._config || !this._hass) return;
+      if (!this._form) {
+        const note = this._note = document.createElement("p");
+        note.style.cssText = "color:var(--secondary-text-color);font-size:13px;line-height:1.5;margin:0 0 16px";
+        this._form = document.createElement("ha-form");
+        this._form.schema = [
+          { name: "name", selector: { text: {} } },
+          { name: "subtitle", selector: { text: {} } },
+          ...[["power_entity", "switch"], ["source_entity", "select"], ["volume_entity", "number"],
+              ["observed_source_entity", "sensor"], ["observed_volume_entity", "sensor"], ["wake_entity", "button"]]
+            .map(([name, domain]) => ({ name, required: ["power_entity", "source_entity", "volume_entity"].includes(name), selector: { entity: { domain } } })),
+        ];
+        this._form.addEventListener("value-changed", event => {
+          event.stopPropagation();
+          const value = { ...this._config, ...event.detail.value };
+          for (const key of ["wake_entity", "observed_source_entity", "observed_volume_entity"])
+            if (!value[key]) delete value[key];
+          this._config = value;
+          this.dispatchEvent(new CustomEvent("config-changed", { detail: { config: value }, bubbles: true, composed: true }));
+        });
+        this.shadowRoot.append(note, this._form);
+      }
+      this.lang = language(this._hass);
+      this._note.textContent = translate(this._hass, "editor_note");
+      this._form.computeLabel = field => translate(this._hass, `field_${field.name}`);
+      this._form.hass = this._hass;
+      this._form.data = this._config;
+    }
+  }
+
+  if (!customElements.get("devialet-control-card-editor")) customElements.define("devialet-control-card-editor", DevialetControlCardEditor);
+  if (!customElements.get("devialet-control-card")) customElements.define("devialet-control-card", DevialetControlCard);
+  window.customCards = window.customCards || [];
+  if (!window.customCards.some(card => card.type === "devialet-control-card")) window.customCards.push({
+    type: "devialet-control-card", name: "Devialet Control", preview: false,
+    description: TEXT.en.description,
+  });
+  console.info(`Devialet Control Card ${VERSION}`);
+})();

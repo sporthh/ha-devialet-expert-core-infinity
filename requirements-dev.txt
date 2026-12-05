@@ -1,0 +1,2 @@
+# Test helpers only; no extra runtime requirements for the integration.
+probatio==0.13.0

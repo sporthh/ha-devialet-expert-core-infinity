@@ -1,0 +1,150 @@
+{
+  "title": "Devialet Expert Core Infinity",
+  "config": {
+    "step": {
+      "user": {
+        "title": "Devialet Expert Core Infinity",
+        "description": "Setup only listens on UDP 45454 and sends nothing. -30 dB is a conservative suggestion, not a guaranteed safe level. Control starts disabled.",
+        "data": {
+          "host": "Devialet IPv4 address",
+          "name": "Device name",
+          "volume_min": "Minimum target volume (dB)",
+          "volume_max": "Maximum target volume (dB)",
+          "stale_seconds": "Status expires after (seconds)",
+          "command_timeout": "Confirmation timeout (seconds)",
+          "accept_da_status": "Allow alternative status format (Da)"
+        },
+        "data_description": {
+          "host": "The amplifier’s actual IPv4 address. The example address is a placeholder.",
+          "volume_min": "Lowest volume target this integration may send. Does not limit other controllers.",
+          "volume_max": "Highest volume target this integration may send. -30 dB is a suggestion, not a guaranteed safe listening level.",
+          "stale_seconds": "After this many seconds without a valid device reply, its state becomes unavailable instead of being shown as standby.",
+          "command_timeout": "How long to wait for the requested state after sending a command. A timeout does not prove that the command failed to execute.",
+          "accept_da_status": "Enable only for 598-byte Da status packets, for example when diagnostics report da_profile_not_enabled. This alternative format has structural checks but no verified application CRC."
+        }
+      }
+    },
+    "error": {
+      "invalid_settings": "Check IPv4 address, volume bounds and timeouts. Volume: -96 to 0 dB in 0.5 dB steps; minimum ≤ maximum. Timeouts: 1 to 60 seconds."
+    },
+    "abort": {
+      "single_instance_allowed": "Only one Expert receiver is allowed per HA instance.",
+      "already_configured": "Already configured."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Devialet settings",
+        "description": "Verify UDP reception first. Enable control only after checking the device. Reported slots are not automatically verified command mappings. Keep only tested sources released. Changing the IP resets all control permissions.",
+        "data": {
+          "host": "Devialet IPv4 address",
+          "volume_min": "Minimum target volume (dB)",
+          "volume_max": "Maximum target volume (dB)",
+          "stale_seconds": "Status expires after (seconds)",
+          "command_timeout": "Confirmation timeout (seconds)",
+          "allow_commands": "Allow control commands",
+          "capture_diagnostics": "Advanced packet diagnostics",
+          "accept_da_status": "Allow alternative status format (Da)",
+          "source_slots": "Verified input numbers"
+        },
+        "data_description": {
+          "host": "The amplifier’s actual IPv4 address. The example address is a placeholder.",
+          "volume_min": "Lowest volume target this integration may send. Does not limit other controllers.",
+          "volume_max": "Highest volume target this integration may send. -30 dB is a suggestion, not a guaranteed safe listening level.",
+          "stale_seconds": "After this many seconds without a valid device reply, its state becomes unavailable instead of being shown as standby.",
+          "command_timeout": "How long to wait for the requested state after sending a command. A timeout does not prove that the command failed to execute.",
+          "allow_commands": "Allow power, input and volume commands. Keep disabled until the reported device values have been checked.",
+          "capture_diagnostics": "For troubleshooting only. Keeps up to 3 automatic packets and 8 manually saved packets in memory. Raw data may contain device names or identifiers and is included in downloaded diagnostics. Reloading clears the capture. No extra commands are sent.",
+          "accept_da_status": "Enable only for 598-byte Da status packets, for example when diagnostics report da_profile_not_enabled. This alternative format has structural checks but no verified application CRC.",
+          "source_slots": "Select only input numbers whose command mapping you have checked on the amplifier. Names come from the device and are not translated."
+        }
+      }
+    },
+    "error": {
+      "invalid_settings": "Check IPv4 address, volume bounds and timeouts. Volume: -96 to 0 dB in 0.5 dB steps; minimum ≤ maximum. Timeouts: 1 to 60 seconds."
+    }
+  },
+  "entity": {
+    "switch": {
+      "power": {
+        "name": "Power"
+      }
+    },
+    "number": {
+      "volume_db": {
+        "name": "Volume dB"
+      }
+    },
+    "select": {
+      "source": {
+        "name": "Input"
+      }
+    },
+    "button": {
+      "wake": {
+        "name": "Wake"
+      },
+      "capture_packet": {
+        "name": "Save status packet for diagnostics"
+      }
+    },
+    "binary_sensor": {
+      "status_fresh": {
+        "name": "Recent device feedback"
+      }
+    },
+    "sensor": {
+      "observed_volume": {
+        "name": "Reported volume"
+      },
+      "observed_source": {
+        "name": "Reported input"
+      },
+      "udp_packets": {
+        "name": "Received UDP packets"
+      },
+      "last_valid_packet": {
+        "name": "Last valid device feedback"
+      }
+    }
+  },
+  "exceptions": {
+    "control_disabled": {
+      "message": "Control is disabled. Enable it in the integration options after checking the device."
+    },
+    "receiver_unavailable": {
+      "message": "The UDP receiver is not ready."
+    },
+    "command_busy": {
+      "message": "Another command is already running."
+    },
+    "invalid_command": {
+      "message": "Invalid command or value. Check the volume limits and enabled input slots."
+    },
+    "fresh_status_required": {
+      "message": "A fresh status showing the amplifier on is required."
+    },
+    "source_not_enabled": {
+      "message": "This input is not enabled or has been renamed."
+    },
+    "confirmation_timeout": {
+      "message": "Command sent, but the target state was not observed in time. Do not retry blindly."
+    },
+    "send_failed": {
+      "message": "UDP send failed. Part of the command may already have been delivered."
+    },
+    "command_failed": {
+      "message": "The command could not be completed. Check the integration diagnostics."
+    },
+    "capture_unavailable": {
+      "message": "Enable raw packet diagnostics and wait for a packet before marking it."
+    },
+    "capture_full": {
+      "message": "Eight packets are already marked. Download diagnostics, then reload the integration to clear the capture."
+    },
+    "port_unavailable": {
+      "message": "Unable to bind UDP 45454. Check for another Devialet integration or probe on this HA system. Do not force socket sharing."
+    }
+  }
+}

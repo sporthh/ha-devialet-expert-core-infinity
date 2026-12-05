@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Devialet Control – lokale Vorschau</title>
+<style>
+  body { margin:0; background:#eef3f6; color:#26333d; font-family:Arial,sans-serif; padding:42px 24px; }
+  main { max-width:540px; margin:auto; }
+  .caption { font-size:12px; color:#667b8a; letter-spacing:.12em; margin:0 0 16px 3px; }
+  body.dark { background:#10171d; --primary-text-color:#e4edf3; --secondary-text-color:#91a5b3;
+    --primary-color:#5bbce9; --ha-card-background:#1a252e; --card-background-color:#1a252e;
+    --secondary-background-color:#22313c; --divider-color:#34434e; --disabled-text-color:#687a86; }
+</style>
+<main><p class="caption">LOKALE VORSCHAU · SIMULIERTER GERÄTESTATUS</p><devialet-control-card></devialet-control-card></main>
+<script>
+// Small icon fallback for this standalone preview only. HA provides ha-icon itself.
+customElements.define('ha-icon', class extends HTMLElement {
+  static get observedAttributes(){return ['icon'];}
+  connectedCallback(){this.draw();} attributeChangedCallback(){this.draw();}
+  draw(){
+    const paths={
+      'mdi:power':'M12 3v9 M6.2 5.8a9 9 0 1 0 11.6 0',
+      'mdi:television':'M3 5h18v13H3z M8 22l4-4 4 4',
+      'mdi:record-player':'M3 4h18v16H3z M18 7v7l-3 2 M12 12a3.5 3.5 0 1 0-7 0 3.5 3.5 0 0 0 7 0 M8.5 12h0',
+      'mdi:music-note':'M9 18V6l10-2v12 M9 18c0 3-6 3-6 0s6-3 6 0 M19 16c0 3-6 3-6 0s6-3 6 0 M9 9l10-2'
+    };
+    this.innerHTML='<svg viewBox="0 0 24 24" width="100%" height="100%" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="'+(paths[this.getAttribute('icon')]||paths['mdi:music-note'])+'"/></svg>';
+  }
+});
+</script>
+<script src="../../custom_components/devialet_expert_core_infinity/frontend/devialet-control-card.js"></script>
+<script>
+const params=new URLSearchParams(location.search);
+if(params.get('theme')==='dark')document.body.classList.add('dark');
+const card=document.querySelector('devialet-control-card');
+const ids={power:'switch.devialet_power',source:'select.devialet_input',volume:'number.devialet_volume_db',
+  observedSource:'sensor.devialet_reported_input',observedVolume:'sensor.devialet_reported_volume',wake:'button.devialet_wake'};
+window.demoIds=ids;
+card.setConfig({sources:[{slot:0,name:'TV',icon:'mdi:television'},{slot:2,name:'Phono',icon:'mdi:record-player'},{slot:8,name:'Roon Ready',icon:'mdi:music-note'}],power_entity:ids.power,source_entity:ids.source,volume_entity:ids.volume,
+  observed_source_entity:ids.observedSource,observed_volume_entity:ids.observedVolume,wake_entity:ids.wake});
+const states={
+ [ids.power]:{state:'on',attributes:{}},
+ [ids.source]:{state:'0: TV',attributes:{options:['0: TV','2: Phono input','8: Roon Ready']}},
+ [ids.volume]:{state:'-59.5',attributes:{min:-96,max:-10,step:.5}},
+ [ids.observedSource]:{state:'0: TV',attributes:{}},
+ [ids.observedVolume]:{state:'-59.5',attributes:{}},
+ [ids.wake]:{state:'unknown',attributes:{}}
+};
+// Button entities normally have state "unknown" until pressed. Their availability
+// is represented by "unavailable", not by whether they have a timestamp.
+window.demoCalls=[];
+window.demoHass={language:params.get('language')||'de',locale:{language:params.get('language')||'de',number_format:'language'},states,callService:async(domain,service,data)=>{
+ window.demoCalls.push({domain,service,data});
+ if(window.demoReject)throw new Error('Befehl gesendet, Bestätigung ausgeblieben.');
+ if(window.demoDelay)await new Promise(r=>setTimeout(r,window.demoDelay));
+ if(service==='turn_off')states[ids.power].state='off';
+ if(service==='turn_on'||service==='press')states[ids.power].state='on';
+ if(service==='select_option')states[ids.source].state=states[ids.observedSource].state=data.option;
+ if(service==='set_value')states[ids.volume].state=states[ids.observedVolume].state=String(data.value);
+ window.refreshDemo();
+}};
+window.refreshDemo=()=>{card.hass={...window.demoHass,states:{...states}};};
+window.refreshDemo();
+</script></html>

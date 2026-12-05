@@ -1,0 +1,13 @@
+{
+  "name": "ha-devialet-expert-core-infinity",
+  "version": "1.2.1",
+  "private": true,
+  "license": "MIT",
+  "scripts": {
+    "test": "node tests/frontend/test-card.mjs",
+    "build:icon": "node tools/build_icon.cjs"
+  },
+  "devDependencies": {
+    "playwright": "1.58.2"
+  }
+}

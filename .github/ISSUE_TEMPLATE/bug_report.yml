@@ -1,0 +1,26 @@
+name: Bug report
+description: Report a problem with the integration
+body:
+  - type: input
+    id: version
+    attributes:
+      label: Integration and Home Assistant versions
+    validations:
+      required: true
+  - type: input
+    id: hardware
+    attributes:
+      label: Expert model, Core Infinity board and firmware
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: Steps, expected behavior and actual behavior
+    validations:
+      required: true
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: Relevant diagnostics or logs
+      description: Remove names, addresses and identifiers. Raw UDP samples can contain device data; do not post them unreviewed.

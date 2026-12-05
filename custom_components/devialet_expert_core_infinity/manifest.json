@@ -1,0 +1,17 @@
+{
+  "domain": "devialet_expert_core_infinity",
+  "name": "Devialet Expert Core Infinity",
+  "codeowners": [
+    "@sporthh"
+  ],
+  "config_flow": true,
+  "dependencies": [
+    "frontend"
+  ],
+  "documentation": "https://github.com/sporthh/ha-devialet-expert-core-infinity",
+  "integration_type": "device",
+  "iot_class": "local_push",
+  "issue_tracker": "https://github.com/sporthh/ha-devialet-expert-core-infinity/issues",
+  "requirements": [],
+  "version": "1.2.1"
+}

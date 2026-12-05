@@ -1,0 +1,15 @@
+# Local history and tool environments are never published.
+.private-archive/
+.build/
+.venv/
+node_modules/
+dist/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+.env
+config.json
+*.log
