@@ -4,22 +4,22 @@
 
 - **38 Python tests passed**, covering protocol/transport, HA adapters, translated action/capture errors, translation reproducibility and release boundaries. They include real loopback UDP, exclusive binding, passive startup, sender/CRC/structure rejection, status loss/recovery, receiver restart, command serialization, fresh-generation confirmation, timeout/unload handling, input/volume gates and configuration options.
 - 210 command vector cases cover 193 half-dB targets, 15 source slots and both power states, with four complete header outputs per case. The tests no longer load the research controller.
-- Six sanitized user-captured status fixtures verify the recorded power/input/volume transitions. Unknown header metadata, device names and source labels are replaced.
+- Six anonymized device-status fixtures verify the recorded power/input/volume transitions. Unknown header metadata, device names and source labels are replaced.
 - 103 isolated headless Edge browser checks passed: observed power/input/volume, service mapping, one volume command per slider commit, bounds/permissions, standby/wake, errors, no optimistic updates, safe text, editor configuration, responsive layout and automatic per-installation input buttons. German light/dark/mobile and English/French screenshots were regenerated from simulated data. Input checks cover 12/15 inputs, exact custom names and renames, independent display filtering, editor selection, permissions, long labels and responsive columns. Language checks cover live switching of the same card/editor, regional variants, English fallback, tooltips/accessibility, target preview, error fallback, and number-format overrides. The ha-form entity picker is a test double, not the full HA editor.
 - 28 imported HA symbols/modules were found by static source inspection in the official HA 2026.12.0 wheel. This is an API-name check, not a full HA runtime test.
 - Local package checks verify matching versions, new domain, complete English/German/French translation key and placeholder sets, MIT license retention, JSON/Python syntax, original PNG dimensions and real repository metadata.
-- Release-tool checks verify repository/button reconfiguration, fixture identifier removal and exclusion of private history, vendors, binaries, node_modules and local environments from the public file list.
+- Release-tool checks verify repository/button reconfiguration, fixture identifier removal and exclusion of unrelated files, vendor binaries, node_modules and local environments from the public file list.
 
-## Device acceptance reported by the initial user
+## Hardware verification scope
 
-The initial user confirmed working feedback and then working controls on an Expert 440 Pro Dual with Core Infinity using the private predecessor. This is a user report, not an independently witnessed test. It does not prove that the newly named Marketplace package installs correctly or supports other devices/firmware.
+Functional feedback and control have been reported as correct on an Expert Pro amplifier with Core Infinity. This is limited device verification, not a universal model/firmware certification or an independently witnessed safety assessment. Automated tests cannot establish compatibility for every installation.
 
 ## Still to verify on the new installation
 
 - Run the prepared hassfest and HACS jobs in the public GitHub repository; local checks do not substitute for them. No remote CI success or catalog acceptance is claimed here.
-- Test the My Home Assistant repository button, installation of a real release, config/options flows, icon cache and bundled frontend registration on HAOS. Remove the old private receiver first; the new domain deliberately does not migrate it.
+- Test the My Home Assistant repository button, installation of a real release, config/options flows, icon cache and bundled frontend registration on HAOS.
 - Compare source and volume feedback with the physical device/remote before enabling commands. Validate each input slot, a deliberately quiet volume target, standby and wake after a longer standby interval.
 - Verify HA restart, unload/removal, prolonged network interruption/recovery and unchanged playback availability.
 - The observed Da profile has no verified application CRC. Device models/firmware beyond the initial configuration are unverified.
 
-No live amplifier command, production service change or firewall modification was performed during publication preparation.
+Automated checks use isolated browser state and loopback simulators. They do not send commands to a live amplifier.

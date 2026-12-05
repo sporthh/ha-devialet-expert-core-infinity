@@ -27,6 +27,8 @@ def validate(*, public=False):
     license_text = (ROOT / "LICENSE").read_text(encoding="utf-8")
     assert license_text == (COMPONENT / "LICENSE").read_text(encoding="utf-8")
     assert "MIT License" in license_text
+    for notice in ("NOTICE.md", "DISCLAIMER.md"):
+        assert (ROOT / notice).read_bytes() == (COMPONENT / notice).read_bytes()
     for path in COMPONENT.rglob("*.py"):
         ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
         assert path.read_text(encoding="utf-8").startswith("# SPDX-License-Identifier: MIT")

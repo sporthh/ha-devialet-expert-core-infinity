@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.3.1 — icon and public documentation
+
+- Replace the generic icon with an AI-generated stylized low-profile amplifier and dial remote. Ship PNG exports, master artwork and generation provenance without the manufacturer photograph or logo.
+- Put Andrew Grossman’s protocol work/repository and the OpenAI Codex AI disclosure prominently in the README and release notices.
+- Lead with a short setup path; move UDP counters and raw-packet procedures to optional troubleshooting.
+- Remove setup-history references from public documentation. Add detailed English/German/French warranty/liability notices with mandatory-law exceptions, without changing MIT permissions.
+
 ## 1.3.0 — flexible input display
 
 - Add an independent visual-editor input filter and 1–6 columns, with a responsive three-column limit on narrow cards. Use current device names by default and let card height grow with the number of inputs.
@@ -11,12 +18,12 @@
 - Add English, German and French to the card and visual editor, following the current HA user language with English fallback. Respect independent number-format settings.
 - Add complete French integration strings and native HA translation keys for action/setup failures.
 - Add concise diagnostic labels and detailed option help, including packet limits, privacy, passive capture and reload behavior.
-- Replace household/cartridge-specific example labels and verify translation parity, language changes and regional variants.
+- Verify translation parity, language changes and regional variants.
 
 ## 1.2.0 — publication preparation
 
-- Rename to Devialet Expert Core Infinity and use the new domain `devialet_expert_core_infinity`, intentionally without migration from the private prototype.
-- Move native integration, tests and tools to a standard repository structure; exclude historical code, installers, vendors and build payloads.
+- Introduce the native integration domain `devialet_expert_core_infinity`.
+- Provide a standard repository structure with source, tests, tools and bounded release packaging.
 - Apply MIT licensing, preserve protocol provenance and include a license with the installed component.
 - Add Marketplace metadata template, My Home Assistant installation/setup buttons, GitHub validation workflows and release instructions.
 - Keep the dashboard card and original integration icon bundled; verify wire output with 210 standalone test vectors, without importing an unlicensed reference controller.

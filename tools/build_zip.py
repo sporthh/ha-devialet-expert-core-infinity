@@ -9,7 +9,7 @@ ROOT = Path(__file__).resolve().parents[1]
 DOMAIN = "devialet_expert_core_infinity"
 COMPONENT = ROOT / "custom_components" / DOMAIN
 PUBLIC_FILES = (
-    "README.md", "LICENSE", "NOTICE.md", "CHANGELOG.md", "CONTRIBUTING.md",
+    "README.md", "LICENSE", "NOTICE.md", "DISCLAIMER.md", "CHANGELOG.md", "CONTRIBUTING.md",
     "hacs.json", "package.json", "package-lock.json", "requirements-dev.txt",
     ".gitignore", ".gitattributes", ".github", "custom_components", "docs", "tests", "tools",
 )
@@ -48,7 +48,7 @@ def main():
     destination.mkdir(exist_ok=True)
     files = list(public_files())
     installation = [p for p in files if COMPONENT in p.parents]
-    installation += [ROOT / name for name in ("LICENSE", "NOTICE.md", "README.md")]
+    installation += [ROOT / name for name in ("LICENSE", "NOTICE.md", "DISCLAIMER.md", "README.md")]
     installation += [p for p in files if ROOT / "docs" in p.parents]
     write_archive(destination / f"Devialet-Expert-Core-Infinity-HA-{version}.zip", installation)
     write_archive(destination / f"Devialet-Expert-Core-Infinity-Repository-{version}.zip", files)

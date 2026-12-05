@@ -1,14 +1,13 @@
-# Notices and provenance
+# Credits, AI disclosure and provenance
 
-The independently implemented integration, dashboard card, original amplifier illustration, tests and documentation are distributed under the MIT license in LICENSE. The same license is included inside the installable component folder so it survives Marketplace installation.
+**Thanks to Andrew Grossman** for [Devialet Expert Pro Network Control](https://github.com/andrewmgrossman/devialet_expert_remote). His protocol investigations and working controller provided the essential foundation for this Home Assistant implementation. The reviewed reference is commit `bd1daed67c9fdc941742e3ac5ad1060d29b22741`.
 
-Protocol research reference: Andrew Grossman's Devialet Expert Pro Network Control, commit `bd1daed67c9fdc941742e3ac5ad1060d29b22741`:
-https://github.com/andrewmgrossman/devialet_expert_remote
+**Created by OpenAI Codex (AI):** the independently implemented integration, dashboard card/editor, translations, tests and documentation, with human requirements and device feedback. The icon was produced using OpenAI image generation. AI generation and passing tests do not guarantee correctness, safety, compatibility or third-party rights clearance. See DISCLAIMER.md and LICENSE.
 
-No license granting general redistribution was found for that reference. Its controller, web interface, documentation files and images are **not included**. This implementation uses independently written code and documented wire-format facts, verified against command outputs and device captures. The reference is acknowledged, not relicensed under MIT. This was source-informed development, not a clean-room process.
+No license granting general redistribution was found for the reference repository. Its controller, web interface, documentation files and images are not included. This project uses its own implementation and documented wire-format facts, verified against command outputs and device captures. The reference is acknowledged, not relicensed under MIT. This was source-informed development, not a clean-room process; the upstream author does not thereby endorse this integration or assume responsibility for it.
 
-No source from RZomerman/ha-devialet-expert or gnulabis/devimote is included. The CRC operation uses Python's binascii.crc_hqx; volume encoding uses standard IEEE-754 packing. There is no copied CRC implementation or CRC table.
+No source from RZomerman/ha-devialet-expert or gnulabis/devimote is included. CRC uses Python’s binascii.crc_hqx and volume encoding uses standard IEEE-754 packing. Home Assistant APIs and the Python standard library come from the user’s environment. Playwright and probatio are separately obtained development dependencies under their own licenses; they are not bundled in the release archives.
 
-Home Assistant APIs and Python's standard library are provided by the user's environment. Playwright and probatio are development/test dependencies, obtained separately under their own licenses; node_modules, virtual environments and dependency binaries are not included in the repository/install archives.
+The original project contributions are offered under the MIT license to the extent rights are held, with a copy inside the installed component. Devialet, Expert and Core Infinity identify compatible products; no affiliation or endorsement is claimed and no trademark rights are granted. The icon is a new AI-generated illustration using a product image only as a visual reference. The manufacturer photograph itself and its logo are not distributed. Stylization or AI generation alone does not establish freedom from copyright, design or trademark rights; the technical review is not a binding legal clearance.
 
-Devialet, Expert and Core Infinity are product/brand references, not a claim of affiliation or endorsement. The MIT license does not grant rights to third-party trademarks. The icon is original generic amplifier artwork; no third-party photograph or manufacturer logo is shipped. The external My Home Assistant badges are linked from the official service, not bundled artwork.
+The My Home Assistant badges are linked from the official service, not bundled manufacturer artwork. No Devialet, Home Assistant or OpenAI support obligation is created by this project.

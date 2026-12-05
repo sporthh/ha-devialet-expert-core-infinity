@@ -1,43 +1,27 @@
-# Veröffentlichung im Home Assistant Marketplace
+# Release and Marketplace maintenance
 
-Vorbereitetes Repository: `ha-devialet-expert-core-infinity`, MIT, Integration `devialet_expert_core_infinity`, Version 1.3.0. GitHub-Owner ist `sporthh`; die Links sind für https://github.com/sporthh/ha-devialet-expert-core-infinity eingerichtet. Git-Push, GitHub-Release und Aufnahme in den zentralen Katalog sind getrennte Schritte.
+The repository uses the MIT license and the integration domain `devialet_expert_core_infinity`. Keep the public-facing README focused on installation and use. Preserve prominent credit to [Andrew Grossman](https://github.com/andrewmgrossman/devialet_expert_remote), the OpenAI Codex AI disclosure and the warranty/liability notices.
 
-## 1. Repository vervollständigen
+## Release checklist
 
-Ein leeres öffentliches Repository anlegen, Issues und GitHub Actions aktivieren, Beschreibung und Topics ergänzen. Den Inhalt des **Repository-ZIP** in dessen Wurzel übernehmen, nicht das HA-Installations-ZIP. Keine lokalen Tool- oder Privatarchivordner hochladen.
+1. Keep the manifest, const.py and package.json versions aligned; update the changelog and installation filename.
+2. Run the Python tests, browser tests and `python tools/validate_release.py --public`. GitHub hassfest, HACS validation and Linux tests must pass for the release commit.
+3. Run `python tools/build_zip.py`. It creates an HA installation archive and a repository source archive, each with a SHA256 file. Only the explicitly selected public files are included; do not upload local environments, credentials, downloaded dependencies or diagnostic exports.
+4. Prepare a GitHub release targeting the checked commit. Attach the archives and checksums and verify the notices and credits in the release body. Publishing the release is a separate action; a draft is not an installable public release.
+5. Test the My Home Assistant repository button and setup button against a real HA installation. The direct repository button can be used before catalog inclusion once a release exists.
 
-Mit der echten Benutzerkennung lokal ausführen:
+For a fork/new repository, `python tools/configure_repository.py --owner YOUR_GITHUB_NAME --repository YOUR_REPOSITORY` updates maintainer, documentation/issue URLs and the repository button locally. Keep required credits and disclosure intact.
 
-```sh
-python tools/configure_repository.py --owner sporthh
-python tools/validate_release.py --public
-python tools/build_zip.py
-```
+## Catalog inclusion
 
-Das Werkzeug setzt Maintainer, Projekt-/Issue-URLs und den My-Home-Assistant-Installationsbutton. Es erzeugt kein Repository, lädt nichts hoch und veröffentlicht nichts. Anschließend die neu erzeugten Dateien ins Repository übernehmen.
+Only the repository owner or a major contributor should submit the catalog request. Ensure the repository is public, has a description, issues enabled and relevant topics, then create a complete GitHub release after the required checks pass. Submit an alphabetical `owner/repository` entry to the integration list in `hacs/default`, using its complete PR checklist and links to the release and passing HACS/hassfest runs. This repository does not submit that request automatically.
 
-Die README enthält zwei offizielle My-Home-Assistant-Buttons: Repository im eigenen Marketplace öffnen und nach Installation den Config Flow starten. Der Repository-Button kann vor Katalogaufnahme zum Test genutzt werden. Er installiert nicht ungefragt: Die Bestätigung erfolgt auf der eigenen HA-Instanz. Die Repository-Adresse ist eingetragen. Das Repository muss zunächst mit den Dateien befüllt und ein Release erstellt werden.
-
-## 2. Prüfungen und Release
-
-Die vorbereitete GitHub-Action führt hassfest, die HACS-Validierung ohne ignorierte Prüfungen und die lokalen Python-/Browserprüfungen aus. Für die Katalogaufnahme müssen die echten entfernten Prüfläufe erfolgreich sein. Den tatsächlichen Status der Läufe unter Actions prüfen; lokale Tests ersetzen diese Läufe nicht.
-
-Nach erfolgreichen Prüfungen einen vollständigen GitHub-Release mit Tag **1.3.0** anlegen. Ein Tag allein reicht nicht. Als manuelles Installationsartefakt kann das HA-ZIP beigefügt werden. `hacs.json` verwendet bewusst keinen ZIP-Release: Der Marketplace liest den normalen Repository-Ordner `custom_components/devialet_expert_core_infinity`, in dem alle Laufzeitdateien inklusive Karte, Icon und Lizenz liegen.
-
-Danach den Repository-Button auf einer eigenen HA-Instanz testen, Core Infinity-Gerät passiv prüfen und Steuerbefehle erst nach Abgleich freigeben. Der private Prototyp muss vorher entfernt und HA neu gestartet werden, damit UDP 45454 frei wird. Die absichtlich neue Kennung migriert keine bisherigen Entitäten.
-
-## 3. Zentralen Katalog beantragen
-
-Nach erfolgreichem direktem Repository-Test und einem vollständigen Release kann der Owner beziehungsweise ein wesentlicher Mitwirkender einen PR gegen `hacs/default` öffnen. Den Repository-Eintrag alphabetisch in der JSON-Liste `integration` ergänzen und die Vorlage mit Release-Link sowie erfolgreichen HACS-/hassfest-Läufen vollständig ausfüllen. Die Katalogaufnahme und eine Core-Aufnahme sind unterschiedliche Vorgänge; neue Core-Integrationen werden seit 1. Dezember 2026 durch HA kuratiert/eingeladen.
-
-Aktuelle Primärquellen:
+Marketplace installation and HA Core inclusion are separate processes. Since 1 December 2026, new Core integrations are curated/invited by HA. Current primary sources:
 
 - https://contributors.home-assistant.io/marketplace/guides/integrations/
 - https://contributors.home-assistant.io/marketplace/guides/catalog/
 - https://contributors.home-assistant.io/blog/2026/12/01/new-integrations-go-to-the-marketplace/
 
-## Lieferumfang
+## Icon provenance
 
-Das Repository-ZIP enthält ausschließlich die öffentliche Dateiauswahl. Lokale Umgebungen, private Archive und heruntergeladene Referenzquellen sind ausgeschlossen. Zum ersten Upload das Repository-ZIP entpacken und dessen Inhalt einschließlich `.github` und `.gitignore` in die Repository-Wurzel übernehmen. Die Verzeichnisse `custom_components`, `docs`, `tests` und `tools` müssen direkt dort liegen, nicht eine Ebene tiefer. Nach dem ersten Commit zeigt GitHub rechts auf der Code-Seite den About-Bereich mit dem Zahnrad für Topics.
-
-Empfohlene Topics: `home-assistant`, `hacs`, `devialet`, `core-infinity`, `custom-integration`. Für die vorbereiteten Prüfungen genügt ein lesendes Workflow-Token; Aktionen von GitHub, Home Assistant und HACS müssen zugelassen sein.
+The runtime icons are exported from `tools/integration-icon-master.png` with `npm run build:icon` at 256 and 512 pixels. The generation prompt and tool provenance are in `tools/icon-prompt.txt`. The reference product photograph is not part of this repository. Do not describe stylization as an automatic copyright/design/trademark clearance.

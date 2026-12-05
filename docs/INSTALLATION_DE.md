@@ -1,40 +1,34 @@
-# Einrichtung und UDP-Prüfung auf HAOS
+# Einrichtung auf Home Assistant
 
-Die Integration läuft innerhalb von Home Assistant Core. Python ist dort bereits vorhanden; es wird nichts auf dem Roon-Server installiert.
+Die Integration läuft innerhalb von Home Assistant Core. Es ist keine zusätzliche Python-Installation erforderlich. Code, Karte, Übersetzungen und Anleitung wurden mit OpenAI Codex (KI) erstellt. Die wesentliche Protokollgrundlage stammt von [Andrew Grossman](https://github.com/andrewmgrossman/devialet_expert_remote). [Lizenz und Haftungshinweise](../DISCLAIMER.md).
 
-## Installation und Wechsel vom Prototyp
+## Schnell einrichten
 
-Den Installationsbutton in der Repository-README öffnen und das öffentliche Repository im eigenen HA-Marketplace installieren. Der Eintrag im zentralen Katalog ist für den Test eines direkt geöffneten Repositorys nicht Voraussetzung. Alternativ aus dem HA-Installations-ZIP den vollständigen Ordner `custom_components/devialet_expert_core_infinity` nach `/config/custom_components/` kopieren, beispielsweise über Samba share. Danach HA neu starten.
+1. Über den Marketplace-Button in der README installieren und HA bei Aufforderung neu starten. Alternativ aus dem HA-ZIP den vollständigen Ordner `custom_components/devialet_expert_core_infinity` nach `/config/custom_components/` kopieren, beispielsweise über Samba share, und HA neu starten.
+2. Unter Einstellungen → Geräte & Dienste → Integration hinzufügen **Devialet Expert Core Infinity** wählen und die tatsächliche IPv4-Adresse des Verstärkers angeben. HA und Verstärker sollten im selben lokalen Netz sein. Verwendet das Gerät das Core-Infinity-Format Da, die Option **Alternatives Statusformat (Da) zulassen** wählen; Details erläutert der Hilfetext direkt am Feld.
+3. Verstärker einschalten. Power, Eingang und Pegel sollten automatisch erscheinen. Wenn diese Werte zum Gerät passen, in den Optionen die Pegelgrenzen festlegen, die Steuerung freigeben und die zu steuernden Eingänge auswählen. Mit einem bewusst leisen Sollpegel beginnen.
+4. Die Karte **Devialet Control** hinzufügen, die drei Steuerentitäten wählen und die sichtbaren Eingänge sowie Spalten einstellen. Der Browser muss die mitgelieferte JavaScript-Datei geladen haben; gegebenenfalls vollständig neu laden. [Kartenanleitung](CARD.md).
 
-Falls der bisherige private Prototyp installiert ist: zuerst dessen Integrationseintrag löschen, den alten Ordner `/config/custom_components/devialet_expert_local` entfernen und HA neu starten. Nicht beide Empfänger gleichzeitig betreiben. Der neue Name und die neue Kennung sind absichtlich unabhängig; Entitäten und Karten danach neu auswählen.
+Der Vorschlag -30 dB ist kein garantiert sicherer Hörpegel. Die Grenzen gelten für diese Integration und begrenzen keine anderen Controller. Die Einrichtung sendet nichts; Rohpaketdiagnose ist zum normalen Einrichten nicht erforderlich.
 
-Unter Einstellungen → Geräte & Dienste → Integration hinzufügen **Devialet Expert Core Infinity** wählen. Tatsächliche IPv4-Adresse des Verstärkers angeben. Die vorgeschlagene Beispieladresse 192.0.2.10 ist nicht für ein echtes Gerät bestimmt. Die Einrichtung sendet keine Steuerbefehle.
+## Falls keine oder falsche Werte erscheinen
 
-## Passiv prüfen
+- IP, eingeschaltetes Gerät und Statusformat prüfen. Für das abgegrenzte Da-Format muss die passende Option gewählt sein; seine Struktur wird geprüft, eine Status-CRC ist dafür nicht bestätigt.
+- **Empfangene UDP-Pakete** zeigt empfangene Pakete vom konfigurierten Absender, auch verworfene. **Aktuelle Geräterückmeldung** und **Letzte gültige Geräterückmeldung** zeigen, ob verwertbarer Status vorliegt.
+- Kein Empfang: LAN/Broadcast-Domäne, VLAN/VM und UDP 45454 prüfen. Dieser Port muss im HA-Core frei und erreichbar sein; andere Devialet-Proben oder Empfänger auf HA können konkurrieren. Kein erzwungenes Port-Sharing verwenden.
+- Eingehender Status verwendet UDP 45454, ausgehende Befehle UDP 45455. Ein steigender Empfangszähler bedeutet keinen steigenden Sendeverkehr der Integration.
+- Bei einem Timeout nicht blind wiederholen: Der Befehl kann bereits ausgeführt sein, während die Rückmeldung ausblieb. Die Integration zeigt den beobachteten Ist-Zustand und schreibt ihn nicht optimistisch um.
 
-1. Verstärker einschalten und die Diagnoseentitäten öffnen. „Empfangene UDP-Pakete“ muss zunehmen. Der Zähler zählt auch verworfene Pakete vom konfigurierten Absender.
-2. „Aktuelle Geräterückmeldung“ und „Letzte gültige Geräterückmeldung“ prüfen. Lautstärke und Eingang mit Display/Fernbedienung vergleichen. Für aktuelle 598-Byte-Pakete mit Header Da ist die Option „Alternatives Statusformat (Da) zulassen“ erforderlich. Dieses Profil hat nur Strukturprüfung, keine bestätigte Status-CRC.
-3. Per Fernbedienung einen leisen Pegel und einen anderen Eingang wählen; HA muss folgen. Ein steigender Paket-Zähler allein belegt das nicht.
-4. Kein Empfang: IP, Broadcast-Domäne/LAN, VLAN- und VM-Netz prüfen. UDP 45454 muss im HA-Core frei und erreichbar sein; konkurrierende Devialet-Empfänger auf HA deaktivieren. Bei Portbindungskonflikt protokolliert die Integration den Fehler und HA versucht das Setup erneut. Kein erzwungenes Port-Sharing verwenden.
-5. Für Diagnose nur bei Bedarf die begrenzte Rohpaketaufzeichnung aktivieren. „Statuspaket für Diagnose merken“ übernimmt das zuletzt empfangene Paket, es sendet nichts zum Gerät. Rohdaten können Kennungen enthalten; vor einer Weitergabe prüfen.
+## Optionale Diagnose
 
-## Steuerung abnehmen
+**Erweiterte Paketdiagnose** nur zur Fehlersuche einschalten. Sie hält höchstens drei automatische und acht manuell gemerkte Pakete im Arbeitsspeicher. Rohdaten können Gerätenamen oder Kennungen enthalten und erscheinen im Diagnoseexport. Neuladen leert die Aufnahme; es werden keine zusätzlichen Befehle gesendet.
 
-Erst bei richtigen Rückmeldungen in den Optionen die Steuerung freigeben. Maximalpegel prüfen; -30 dB ist nur ein Vorschlag. Zuerst einen bewusst leisen Sollpegel einstellen. Eingänge werden mit ihren gemeldeten Slots und Namen freigegeben, nicht nach festen universellen TV-/Phono-/Roon-Nummern. Jeden freigegebenen Eingang gezielt mit dem Gerät abgleichen; nach einer Umbenennung erneut prüfen.
+**Statuspaket für Diagnose merken** übernimmt das zuletzt bereits empfangene Paket, etwa nach einer gezielten Zustandsänderung am Gerät. Der Knopf ist erst bedienbar, wenn die erweiterte Paketdiagnose aktiv ist und mindestens ein Paket vorliegt. Nach acht Markierungen Diagnose herunterladen und die Integration neu laden. Vor Weitergabe Rohdaten auf Kennungen und persönliche Bezeichnungen prüfen.
 
-Power/Standby, Aufwecken nach längerer Standby-Zeit, Statusverlust/Wiederkehr und HA-Neustart separat testen. Zum Einschalten bei unbekanntem Status den Aufweckknopf verwenden. Bei einem Befehls-Timeout nicht blind wiederholen: Der Befehl kann bereits ausgeführt sein, während die Rückmeldung ausblieb. Die Integration beobachtet den Ist-Zustand und schreibt ihn nicht optimistisch um.
+## Betrieb und Entfernung
 
-Danach die mitgelieferte Devialet-Control-Karte hinzufügen und die neuen Entitäten im visuellen Editor wählen. Der Browser muss die neue JavaScript-Datei geladen haben; gegebenenfalls vollständig neu laden.
+Power/Standby, längeres Standby mit Aufwecken, Statusverlust/Wiederkehr und HA-Neustart lassen sich bei Bedarf gesondert prüfen. Bei unbekanntem Power-Status den separaten Aufweckknopf verwenden. Eingangsnummern und Namen stammen vom Gerät; es gibt keine universelle feste Belegung. Umbenannte Eingänge vor erneuter Freigabe am Gerät prüfen.
 
-## Rückbau
+Zum Entfernen den Integrationseintrag löschen, die Integration im Marketplace deinstallieren beziehungsweise den manuell kopierten Ordner entfernen, HA neu starten und zugehörige Karten entfernen.
 
-Integrationseintrag löschen, Integration im Marketplace deinstallieren beziehungsweise den manuell kopierten Ordner entfernen, HA neu starten. Zugehörige Dashboard-Karten entfernen. Konfigurationen anderer Integrationen und Roon bleiben unberührt.
-
-## Diagnoseoptionen verständlich erklärt
-
-- **Erweiterte Paketdiagnose:** Nur für die Fehlersuche einschalten. Speichert höchstens drei automatisch gewählte und acht manuell gemerkte Pakete im Arbeitsspeicher. Diese können Gerätenamen und Kennungen enthalten und erscheinen im Diagnoseexport. Neuladen löscht die Aufnahme; es wird nichts zusätzlich zum Verstärker gesendet.
-- **Statuspaket für Diagnose merken:** Merkt das zuletzt bereits empfangene Paket, etwa nach einer gezielten Zustandsänderung am Gerät. Der Knopf ist erst bedienbar, wenn die erweiterte Paketdiagnose eingeschaltet ist und mindestens ein Paket vorliegt. Nach acht Markierungen Diagnose herunterladen und die Integration neu laden.
-- **Empfangene UDP-Pakete:** Zählt den Empfang vom eingestellten Gerät, auch wenn ein Paket nicht dekodiert werden konnte. Ein steigender Zähler bedeutet keinen steigenden Sendeverkehr der Integration und beweist noch keine gültige Zustandsrückmeldung.
-- **Alternatives Statusformat (Da) zulassen:** Nur für das passende gemessene Format verwenden. Die Struktur wird geprüft, eine Status-CRC ist für dieses Profil nicht bestätigt. Diese Option erlaubt keine Steuerbefehle.
-
-Weitere Hilfetexte stehen direkt unter den Optionsfeldern. Einrichtung, Optionen und Entitätsbezeichnungen sind auf Deutsch, Englisch und Französisch vorhanden; Home Assistant übernimmt die Auswahl für den angemeldeten Benutzer.
+Einrichtung, Optionen, Entitätsbezeichnungen, Karte und Karteneditor unterstützen Deutsch, Englisch und Französisch. Die Karte folgt der HA-Sprache des angemeldeten Benutzers; eigene Namen werden nicht übersetzt.

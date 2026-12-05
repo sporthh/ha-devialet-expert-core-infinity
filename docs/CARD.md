@@ -6,7 +6,7 @@ Die Integration enthält eine eigene Dashboard-Karte mit Power-Taste, einzelnen 
 
 ## Update und Karte anlegen
 
-1. Bei manueller Installation den Ordner `custom_components/devialet_expert_core_infinity` aus dem neuen ZIP nach `/config/custom_components/` kopieren. Der Unterordner `frontend` und die Datei `frontend.py` gehören dazu. Optionen der neuen Kennung bleiben bei späteren Updates erhalten; der private Prototyp wird nicht migriert.
+1. Bei manueller Installation den Ordner `custom_components/devialet_expert_core_infinity` aus dem neuen ZIP nach `/config/custom_components/` kopieren. Der Unterordner `frontend` und die Datei `frontend.py` gehören dazu. Vorhandene Integrationsoptionen bleiben bei Updates erhalten.
 2. Home Assistant neu starten. Anschließend den Browser vollständig neu laden, unter Windows z. B. mit **Strg+F5**. In der Companion-App die Ansicht neu öffnen, bei Bedarf deren Frontendcache leeren. Neue JavaScript-Elemente werden erst nach dem Neuladen zuverlässig verfügbar.
 3. Dashboard bearbeiten → **Karte hinzufügen** → nach **Devialet Control** suchen. Es gibt jetzt eine visuelle Einrichtung.
 4. Drei Pflichtfelder auswählen, anhand der tatsächlichen Entitäten deines Geräts:

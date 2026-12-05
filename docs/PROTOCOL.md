@@ -2,7 +2,7 @@
 
 ## Observed device profile
 
-Six user-labelled, newly received status frames from an Expert 440 Pro Dual with Core Infinity confirmed power at byte 562 bit 7, input at byte 563 bits 2–7, and volume `byte[565] / 2 - 97.5` dB. The initial diagnostic point was excluded because its state was already set before capture. The user subsequently confirmed correct feedback and control. No universal source numbering is claimed.
+Status observations and regression fixtures confirm power at byte 562 bit 7, input at byte 563 bits 2–7, and volume `byte[565] / 2 - 97.5` dB for the observed Expert Pro/Core Infinity format. Source numbers are taken from the device; no universal input mapping is claimed.
 
 `Da` frames are 598 bytes long. Thirty 17-byte source records begin at offset 52, with observed ASCII type codes 0/1/3/4. The implemented profile requires the observed state structure and zero padding, valid text and an active current slot. It is explicitly opt-in and reports `integrity=structure_only`. An application CRC for this format has not been identified. No general statement that all Da firmware lacks a CRC is made.
 

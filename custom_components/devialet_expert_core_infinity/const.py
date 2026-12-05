@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT
 """Constants for the Expert Core Infinity integration."""
 DOMAIN = "devialet_expert_core_infinity"
-VERSION = "1.3.0"
+VERSION = "1.3.1"
 STATUS_PORT = 45454
 COMMAND_PORT = 45455
 DEFAULTS = {
