@@ -330,6 +330,30 @@ try {
     const registered=window.customCards.find(c=>c.type==='devialet-control-card');
     return {name:registered.name,preview:registered.preview};
   }),{name:'Devialet Expert Pro Core Infinity',preview:true});checks++;
+  await page.goto(url);
+  assert.ok((await card.locator('input').boundingBox()).height >= 44);checks++;
+  // Contract double for HA's native component; no HA source is redistributed.
+  await page.evaluate(()=>customElements.define('ha-control-slider',class extends HTMLElement {}));
+  await card.locator('ha-control-slider').waitFor({state:'attached'});
+  assert.equal(await card.locator('input').count(),0);checks++;
+  assert.deepEqual(await card.locator('ha-control-slider').evaluate(s=>({min:s.min,max:s.max,step:s.step,value:s.value,unit:s.unit,handle:s.showHandle})),
+    {min:-96,max:-10,step:.5,value:-59.5,unit:'dB',handle:true});checks++;
+  await card.locator('ha-control-slider').evaluate(s=>s.dispatchEvent(new CustomEvent('slider-moved',{detail:{value:-62.5},bubbles:true,composed:true})));
+  assert.equal(await page.evaluate(()=>demoCalls.length),0);checks++;
+  assert.match(await card.locator('.notice').textContent(),/Ziel: −62,5/);checks++;
+  assert.equal(await card.locator('.reading').textContent(),'−59,5 dB');checks++;
+  await card.locator('ha-control-slider').evaluate(s=>s.dispatchEvent(new CustomEvent('slider-moved',{detail:{value:undefined},bubbles:true,composed:true})));
+  assert.equal(await page.evaluate(()=>demoCalls.length),0);checks++;
+  await card.locator('ha-control-slider').evaluate(s=>s.dispatchEvent(new CustomEvent('value-changed',{detail:{value:-62.5},bubbles:true,composed:true})));
+  assert.deepEqual(await page.evaluate(()=>demoCalls),[{domain:'number',service:'set_value',data:{entity_id:'number.devialet_volume_db',value:-62.5}}]);checks++;
+  await card.locator('ha-control-slider').evaluate(s=>s.dispatchEvent(new CustomEvent('value-changed',{detail:{value:-62.5},bubbles:true,composed:true})));
+  assert.equal(await page.evaluate(()=>demoCalls.length),1);checks++;
+  await card.locator('ha-control-slider').evaluate(s=>s.dispatchEvent(new CustomEvent('value-changed',{detail:{value:0},bubbles:true,composed:true})));
+  assert.equal(await page.evaluate(()=>demoCalls.length),1);checks++;
+  await page.evaluate(()=>{demoHass.states[demoIds.power].state='off';refreshDemo();});
+  assert.equal(await card.locator('ha-control-slider').evaluate(s=>s.disabled),true);checks++;
+  await card.locator('ha-control-slider').evaluate(s=>s.dispatchEvent(new CustomEvent('value-changed',{detail:{value:-65},bubbles:true,composed:true})));
+  assert.equal(await page.evaluate(()=>demoCalls.length),1);checks++;
   assert.deepEqual(errors, []); checks++;
   console.log(`PASSED: ${checks} browser checks; light/dark/mobile screenshots saved. Mock HA only, no live commands.`);
 } finally {

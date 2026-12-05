@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: MIT
-/* Devialet Control Card 1.3.4 — standalone Home Assistant custom card. */
+/* Devialet Control Card 1.3.5 — standalone Home Assistant custom card. */
 (() => {
   "use strict";
-  const VERSION = "1.3.4";
+  const VERSION = "1.3.5";
   const known = (entity) => entity && !["unknown", "unavailable", ""].includes(entity.state);
   const numeric = (value) => (typeof value === "number" || (typeof value === "string" && value.trim() !== ""))
     && Number.isFinite(Number(value)) ? Number(value) : null;
@@ -239,6 +239,9 @@
       this._dragging = false;
       this._error = "";
       this._genericError = false;
+      customElements.whenDefined('ha-control-slider').then(() => {
+        if (this._q && !this._dragging) this._installSlider();
+      });
     }
 
     setConfig(config) {
@@ -359,10 +362,11 @@
           .volume-heading { display:flex; align-items:center; justify-content:space-between; gap:12px; }
           .reading { font-size:28px; font-weight:550; letter-spacing:-.05em; font-variant-numeric:tabular-nums; white-space:nowrap; }
           .range-wrap { display:flex; align-items:center; width:100%; min-height:44px; margin-top:6px; }
-          input[type=range] { --fill:0%; appearance:none; -webkit-appearance:none; width:100%; height:8px; margin:15px 0; border-radius:8px;
-            background:linear-gradient(to right,var(--dc-accent) 0%,var(--dc-accent) var(--fill),var(--divider-color,#dfe7ed) var(--fill),var(--divider-color,#dfe7ed) 100%); cursor:pointer; touch-action:pan-y; }
-          input[type=range]::-webkit-slider-thumb { appearance:none; width:22px; height:22px; border-radius:50%; border:3px solid var(--ha-card-background,var(--card-background-color,#fff)); background:var(--dc-accent); box-shadow:0 1px 5px rgb(0 0 0 / 20%); }
-          input[type=range]::-moz-range-thumb { width:17px; height:17px; border-radius:50%; border:3px solid var(--ha-card-background,var(--card-background-color,#fff)); background:var(--dc-accent); }
+          ha-control-slider { width:100%; min-width:0; --control-slider-color:var(--dc-accent); --control-slider-thickness:44px; --control-slider-border-radius:14px; }
+          input[type=range] { --fill:0%; appearance:none; -webkit-appearance:none; width:100%; height:44px; margin:4px 0 10px; border:0; border-radius:14px;
+            background:linear-gradient(to right,var(--dc-accent) 0%,var(--dc-accent) var(--fill),color-mix(in srgb,var(--dc-accent) 20%,transparent) var(--fill),color-mix(in srgb,var(--dc-accent) 20%,transparent) 100%); cursor:pointer; touch-action:pan-y; }
+          input[type=range]::-webkit-slider-thumb { appearance:none; width:6px; height:24px; border:0; border-radius:4px; background:white; }
+          input[type=range]::-moz-range-thumb { width:6px; height:24px; border:0; border-radius:4px; background:white; }
           input:disabled { opacity:.35; cursor:default; }
           .limits { display:flex; justify-content:space-between; gap:12px; color:var(--secondary-text-color,#71818d); font-size:11px; font-variant-numeric:tabular-nums; }
           .notice { margin-top:13px; min-height:17px; color:var(--secondary-text-color,#71818d); font-size:12px; line-height:1.4; }
@@ -380,6 +384,7 @@
             <div class="limits"><span id="minimum"></span><span id="maximum"></span></div>
           </section><div class="notice" role="status" aria-live="polite"></div>
         </ha-card>`;
+      this._range = null;
       this._q = s => this.shadowRoot.querySelector(s);
       this._applyLabels();
       this._q("h2").textContent = this._config.name;
@@ -387,19 +392,37 @@
       this._sourceKey = null;
       this._renderSources();
       this._q(".power").addEventListener("click", () => this._togglePower());
-      this._q("input").addEventListener("input", event => {
-        this._dragging = true;
-        this._preview = numeric(event.target.value);
-        this._paintRange(this._preview);
-        this._notice(this._t("target", {value:this._db(this._preview)}));
+      this._installSlider();
+    }
+
+    _installSlider() {
+      const native = Boolean(customElements.get('ha-control-slider'));
+      if (this._range && this._range.isConnected && this._nativeSlider === native) return;
+      this._nativeSlider = native;
+      const range = this._range = document.createElement(native ? 'ha-control-slider' : 'input');
+      if (!native) range.type = 'range';
+      range.addEventListener(native ? 'slider-moved' : 'input', event => {
+        event.stopPropagation();
+        if (range.disabled) return;
+        const value = numeric(native ? event.detail?.value : range.value);
+        this._dragging = value !== null;
+        this._preview = value;
+        if (this._dragging) {
+          this._paintRange(value);
+          this._notice(this._t('target', {value:this._db(value)}));
+        } else this._refresh();
       });
-      this._q("input").addEventListener("change", event => {
+      range.addEventListener(native ? 'value-changed' : 'change', event => {
+        event.stopPropagation();
+        if (range.disabled) return;
         this._dragging = false;
-        const value = numeric(event.target.value);
         this._preview = null;
-        this._setVolume(value);
+        this._setVolume(numeric(native ? event.detail?.value : range.value));
+        if (!this._nativeSlider && customElements.get('ha-control-slider')) this._installSlider();
       });
-      this._q("input").addEventListener("pointercancel", () => { this._dragging = false; this._refresh(); });
+      range.addEventListener('pointercancel', () => {this._dragging=false;this._preview=null;this._refresh();});
+      this._q('.range-wrap').replaceChildren(range);
+      this._refresh();
     }
 
     _applyLabels() {
@@ -408,7 +431,7 @@
       this._q(".volume-section").setAttribute("aria-label", this._t("volume_label"));
       this._q(".volume-section .section-label").textContent = this._t("volume");
       this._q(".reading").setAttribute("aria-label", this._t("observed_volume"));
-      this._q("input").setAttribute("aria-label", this._t("set_volume"));
+      if (this._range) this._range.setAttribute("aria-label", this._t("set_volume"));
       this.shadowRoot.host.lang = language(this._hass);
     }
 
@@ -447,7 +470,7 @@
     }
 
     _refresh() {
-      if (!this._config || !this._hass || !this._q) return;
+      if (!this._config || !this._hass || !this._q || !this._range) return;
       this._applyLabels();
       this._renderSources();
       const v = this._values();
@@ -468,14 +491,20 @@
         button.title = allowed ? this._t("select_source", {name:this._sources.find(s => s.slot === slot).name}) : this._t("source_blocked");
       }
       this._q(".reading").textContent = this._db(v.db);
-      const range = this._q("input");
+      const range = this._range;
       range.disabled = this._busy || !v.volumeReady;
-      range.min = String(v.minimum ?? -96);
-      range.max = String(v.maximum ?? -30);
-      range.step = String(v.step);
+      range.min = v.minimum ?? -96;
+      range.max = v.maximum ?? -30;
+      range.step = v.step;
+      if (this._nativeSlider) {
+        range.label = this._t('set_volume');
+        range.unit = 'dB';
+        range.locale = this._hass.locale || {language:language(this._hass)};
+        range.showHandle = true;
+      }
       if (!this._dragging || !v.volumeReady) {
         this._dragging = false;
-        range.value = String(v.db ?? v.minimum ?? -96);
+        range.value = this._nativeSlider ? (v.db ?? undefined) : String(v.db ?? v.minimum ?? -96);
         this._paintRange(numeric(range.value));
       }
       range.setAttribute("aria-valuetext", this._dragging ? this._db(this._preview) : this._db(v.db));
@@ -489,7 +518,7 @@
       if (this._sampleOnly()) {
         this._notice(this._t("sample_preview"));
       }
-      if (this._isPreview) for (const element of this.shadowRoot.querySelectorAll("button,input")) element.disabled = true;
+      if (this._isPreview) for (const element of this.shadowRoot.querySelectorAll("button,input,ha-control-slider")) element.disabled = true;
       if (missing.length && !this._busy && !this._sampleOnly()) this._notice(this._t("missing_entities", {entities:missing.join(", ")}), true);
     }
 
@@ -499,7 +528,8 @@
     }
 
     _paintRange(value) {
-      const range = this._q("input");
+      const range = this._range;
+      if (this._nativeSlider) return;
       const min = Number(range.min), max = Number(range.max);
       const fill = max > min && value !== null ? Math.min(100, Math.max(0, (value - min) / (max - min) * 100)) : 0;
       range.style.setProperty("--fill", `${fill}%`);

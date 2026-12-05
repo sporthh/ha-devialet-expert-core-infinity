@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.3.5 — touch-friendly HA volume slider
+
+- Use Home Assistant’s native ha-control-slider when registered, with a 44px touch surface, dB units, half-dB steps and configured bounds.
+- Provide a broad accessible range fallback until the native component loads; automatically replace it without sending commands.
+- Preview only during slider-moved and commit once on value-changed; retain actual device feedback and existing permission/standby/error behavior.
+
 ## 1.3.4 — card catalog preview and standby discovery
 
 - Name the catalog entry Devialet Expert Pro Core Infinity and enable its visual preview. With no connected device, preview mode shows a labelled, non-interactive example; normal cards never invent device values.

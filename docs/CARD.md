@@ -44,6 +44,12 @@ columns: 3
 
 Für diesen Modus `sources:` weglassen, damit Namen aus der Integration übernommen werden. `sources:` bleibt als erweiterte YAML-Vorgabe für eigene Beschriftungen/Symbole verfügbar. Ändert man die Eingangsauswahl im visuellen Editor, ersetzt dieser eine bisherige manuelle `sources:`-Liste durch die dynamische Auswahl.
 
+## Lautstärkeregler
+
+Die Karte verwendet den nativen HA-Regler `ha-control-slider`, sobald das Dashboard diese Komponente geladen hat. Die Touch-Fläche ist 44 Pixel hoch und nutzt die volle Kartenbreite. dB-Wert, 0,5-dB-Schritte und die Integrationsgrenzen bleiben erhalten. Während des Ziehens erscheint nur der Zielpegel; erst beim Loslassen wird ein Befehl gesendet. Der große Ist-Wert bleibt die Geräterückmeldung.
+
+Ist die HA-Komponente noch nicht registriert, erscheint ein ebenfalls 44 Pixel hoher HTML-Regler. Nach dem Laden ersetzt die Karte ihn automatisch. Es wird kein HA-Frontendcode mitgeliefert und keine weitere Kartenbibliothek benötigt.
+
 ## Verhalten
 
 - **Startphase:** Beim Einschalten oder Aufwecken erscheint „Verstärker startet …“ mit einem Hinweis auf etwa zehn Sekunden Startzeit. Der Dienst wartet mindestens 20 Sekunden auf die tatsächliche Rückmeldung (oder länger, falls so konfiguriert). Erst danach wird ein ausbleibender Status als Fehler gemeldet. Währenddessen sind weitere Kartenbefehle gesperrt; der Ist-Zustand wird nicht vorweggenommen.
