@@ -24,6 +24,13 @@ class ExpertEntity(CoordinatorEntity):
             name=self.settings.name, manufacturer="Devialet", model="Expert Pro")
 
     @property
+    def capability_attributes(self):
+        # HA retains capabilities even when unavailable, unlike extra attributes.
+        # Preserve Number/Select capabilities (bounds, step, options) through MRO.
+        return {**(getattr(super(), "capability_attributes", None) or {}),
+                "devialet_role": self._card_role, "devialet_device": self._card_device}
+
+    @property
     def extra_state_attributes(self):
         return {"devialet_role": self._card_role, "devialet_device": self._card_device}
 

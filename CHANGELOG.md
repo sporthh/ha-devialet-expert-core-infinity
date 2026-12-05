@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.3.4 — card catalog preview and standby discovery
+
+- Name the catalog entry Devialet Expert Pro Core Infinity and enable its visual preview. With no connected device, preview mode shows a labelled, non-interactive example; normal cards never invent device values.
+- Keep discovery metadata in capability attributes so unavailable input/volume entities can be assigned during standby or before control is enabled. Preserve platform options, limits and steps.
+- Update setup-completion messages and guides to the descriptive catalog name.
+
 ## 1.3.3 — startup feedback and card setup
 
 - Allow at least 20 seconds for power-on/wake confirmation while retaining the configured timeout for other commands; show a translated startup hint without optimistic power state.

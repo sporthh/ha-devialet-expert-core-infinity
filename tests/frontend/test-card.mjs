@@ -308,6 +308,28 @@ try {
   assert.equal(await card.locator('.power').getAttribute('aria-pressed'),'false');checks++;
   await page.waitForTimeout(600);
   assert.equal(await card.locator('.notice.error').count(),0);checks++;
+  // HA strips extra-state attributes for unavailable controls; capability metadata remains.
+  assert.deepEqual(await page.evaluate(()=>{
+    demoHass.states[demoIds.source]={state:'unavailable',attributes:{devialet_device:'device-a',devialet_role:'source'}};
+    demoHass.states[demoIds.volume]={state:'unavailable',attributes:{devialet_device:'device-a',devialet_role:'volume_db',min:-96,max:-30,step:.5}};
+    delete demoHass.states['switch.other'];
+    const config=customElements.get('devialet-control-card').getStubConfig(demoHass);
+    return [config.source_entity,config.volume_entity];
+  }),['select.devialet_input','number.devialet_volume_db']);checks++;
+  assert.deepEqual(await page.evaluate(async()=>{
+    const Type=customElements.get('devialet-control-card');
+    const c=document.createElement('devialet-control-card');c.preview=true;c.setConfig(Type.getStubConfig());
+    let calls=0;c.hass={language:'en',states:{},callService:async()=>{calls++;}};document.body.append(c);
+    await c._togglePower();
+    const result={notice:c.shadowRoot.querySelector('.notice').textContent,reading:c.shadowRoot.querySelector('.reading').textContent,
+      buttons:c.shadowRoot.querySelectorAll('.source').length,disabled:c.shadowRoot.querySelector('input').disabled,calls};
+    c.preview=false;
+    result.sampleOutsidePreview=c.shadowRoot.querySelector('.notice').textContent.includes('Example preview');c.remove();return result;
+  }),{notice:'Example preview · no amplifier connected',reading:'−50.0 dB',buttons:3,disabled:true,calls:0,sampleOutsidePreview:false});checks++;
+  assert.deepEqual(await page.evaluate(()=>{
+    const registered=window.customCards.find(c=>c.type==='devialet-control-card');
+    return {name:registered.name,preview:registered.preview};
+  }),{name:'Devialet Expert Pro Core Infinity',preview:true});checks++;
   assert.deepEqual(errors, []); checks++;
   console.log(`PASSED: ${checks} browser checks; light/dark/mobile screenshots saved. Mock HA only, no live commands.`);
 } finally {

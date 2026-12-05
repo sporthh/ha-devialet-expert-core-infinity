@@ -347,6 +347,18 @@ class AdapterTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(error.exception.translation_domain, "devialet_expert_core_infinity")
         self.assertEqual(error.exception.translation_key, "command_failed")
 
+    async def test_discovery_capabilities_survive_unavailable_and_preserve_platform(self):
+        entry, hub = self.entry_with_hub(enabled=False)
+        number = importlib.import_module(spec.name + ".number").ExpertVolume(entry)
+        source = importlib.import_module(spec.name + ".select").ExpertSource(entry, "source")
+        with patch.object(Entity, "capability_attributes", property(lambda entity: {"platform_capability": "retained"}), create=True):
+            for entity, role in ((number, "volume_db"), (source, "source")):
+                self.assertFalse(entity.available)
+                attrs = entity.capability_attributes
+                self.assertEqual(attrs["devialet_device"], entry.entry_id)
+                self.assertEqual(attrs["devialet_role"], role)
+                self.assertEqual(attrs["platform_capability"], "retained")
+
     async def test_read_only_entity_availability(self):
         entry, hub = self.entry_with_hub(enabled=False)
         number = importlib.import_module(spec.name + ".number").ExpertVolume(entry)

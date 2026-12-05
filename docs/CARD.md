@@ -8,7 +8,7 @@ Die Integration enthält eine eigene Dashboard-Karte mit Power-Taste, einzelnen 
 
 1. Bei manueller Installation den Ordner `custom_components/devialet_expert_core_infinity` aus dem neuen ZIP nach `/config/custom_components/` kopieren. Der Unterordner `frontend` und die Datei `frontend.py` gehören dazu. Vorhandene Integrationsoptionen bleiben bei Updates erhalten.
 2. Home Assistant neu starten. Anschließend den Browser vollständig neu laden, unter Windows z. B. mit **Strg+F5**. In der Companion-App die Ansicht neu öffnen, bei Bedarf deren Frontendcache leeren. Neue JavaScript-Elemente werden erst nach dem Neuladen zuverlässig verfügbar.
-3. Dashboard bearbeiten → **Karte hinzufügen** → nach **Devialet Control** suchen. Es gibt jetzt eine visuelle Einrichtung.
+3. Dashboard bearbeiten → **Karte hinzufügen** → nach **Devialet Expert Pro Core Infinity** suchen. Es gibt jetzt eine visuelle Einrichtung.
 4. Die Karte ordnet Steuerentitäten, Rückmeldesensoren und Aufwecken automatisch zu, wenn ein Gerät eindeutig erkennbar ist. Manuelle Zuordnungen bleiben erhalten. Bei fehlenden oder mehrdeutigen Daten die folgenden Felder auswählen:
 
 | Kartenfeld | HA-Entität |
@@ -110,6 +110,6 @@ Vorhandene andere Ressourcen beibehalten. Danach Dashboard-Ressourcen neu laden 
 
 ## Registrierung und Browser-Neuladen
 
-Die Installation über den Marketplace allein richtet noch keinen Integrationseintrag ein. Erst nach Einrichtung unter Geräte & Dienste wird die Karte bereitgestellt. Nach dem erstmaligen Laden oder nach einem Update muss der geöffnete Browser die neue Ressource laden; einmaliges vollständiges Neuladen ist dafür normal und wird auch auf der Abschlussseite der Einrichtung erklärt. Die Karte heißt im Katalog **Devialet Control**.
+Die Installation über den Marketplace allein richtet noch keinen Integrationseintrag ein. Erst nach Einrichtung unter Geräte & Dienste wird die Karte bereitgestellt. Nach dem erstmaligen Laden oder nach einem Update muss der geöffnete Browser die neue Ressource laden; einmaliges vollständiges Neuladen ist dafür normal und wird auch auf der Abschlussseite der Einrichtung erklärt. Die Karte heißt im Katalog **Devialet Expert Pro Core Infinity**.
 
 Beim Löschen des Integrationseintrags entfernt die Integration nur ihren eigenen Eintrag aus der normalen gespeicherten Ressourcenverwaltung. Andere Kartenressourcen bleiben erhalten. Einen selbst verwalteten YAML-Eintrag beim Deinstallieren ebenfalls selbst entfernen.

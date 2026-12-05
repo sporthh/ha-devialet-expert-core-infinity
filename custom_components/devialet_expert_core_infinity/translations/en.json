@@ -32,7 +32,7 @@
       "already_configured": "Already configured."
     },
     "create_entry": {
-      "default": "Setup saved. Once the integration has finished loading, **reload this browser page once** so it can load the new dashboard card. Then choose **Add card → Devialet Control** in the dashboard editor. In the Companion app, reopen the dashboard or refresh its frontend. If your dashboard resources are managed in YAML, add the module as described in the card guide."
+      "default": "Setup saved. Once the integration has finished loading, **reload this browser page once** so it can load the new dashboard card. Then choose **Add card → Devialet Expert Pro Core Infinity** in the dashboard editor. In the Companion app, reopen the dashboard or refresh its frontend. If your dashboard resources are managed in YAML, add the module as described in the card guide."
     }
   },
   "options": {

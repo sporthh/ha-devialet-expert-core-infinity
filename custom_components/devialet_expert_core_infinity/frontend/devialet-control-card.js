@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: MIT
-/* Devialet Control Card 1.3.3 — standalone Home Assistant custom card. */
+/* Devialet Control Card 1.3.4 — standalone Home Assistant custom card. */
 (() => {
   "use strict";
-  const VERSION = "1.3.3";
+  const VERSION = "1.3.4";
   const known = (entity) => entity && !["unknown", "unavailable", ""].includes(entity.state);
   const numeric = (value) => (typeof value === "number" || (typeof value === "string" && value.trim() !== ""))
     && Number.isFinite(Number(value)) ? Number(value) : null;
@@ -12,6 +12,7 @@
   };
   const TEXT = {
   "en": {
+    "sample_preview": "Example preview · no amplifier connected",
     "starting_short": "Starting …",
     "starting": "Amplifier starting … this usually takes about 10 seconds. Waiting for device feedback.",
     "invalid_entity": "Devialet card: {field} must reference a {domain} entity.",
@@ -58,6 +59,7 @@
     "invalid_layout": "Devialet card: select unique input numbers 0–14 and an integer column count from 1 to 6."
   },
   "de": {
+    "sample_preview": "Beispielvorschau · kein Verstärker verbunden",
     "starting_short": "Startet …",
     "starting": "Verstärker startet … das dauert normalerweise etwa 10 Sekunden. Warte auf die Geräterückmeldung.",
     "invalid_entity": "Devialet-Karte: {field} muss eine {domain}-Entität enthalten.",
@@ -104,6 +106,7 @@
     "invalid_layout": "Devialet-Karte: eindeutige Eingangsnummern 0–14 und eine ganze Spaltenzahl von 1 bis 6 wählen."
   },
   "fr": {
+    "sample_preview": "Aperçu d’exemple · aucun amplificateur connecté",
     "starting_short": "Démarrage …",
     "starting": "Démarrage de l’amplificateur … cela prend généralement environ 10 secondes. En attente de son état.",
     "invalid_entity": "Carte Devialet : {field} doit désigner une entité {domain}.",
@@ -227,6 +230,8 @@
       return autoEntities(hass, { type: "custom:devialet-control-card", name: "Devialet Expert",
         power_entity: "switch.entitaet_waehlen", source_entity: "select.entitaet_waehlen", volume_entity: "number.entitaet_waehlen" });
     }
+    set preview(value) { this._isPreview = Boolean(value); this._refresh(); }
+
     constructor() {
       super();
       this.attachShadow({ mode: "open" });
@@ -279,7 +284,8 @@
     getGridOptions() { return { columns: 12, min_columns: 6, rows: "auto" }; }
 
     _sourceDefinitions() {
-      const candidates = this._config.sources.length ? this._config.sources : enabledSources(this._hass, this._config);
+      const candidates = this._sampleOnly() ? [0,1,2].map(slot=>({slot,name:this._t("source_slot",{slot:slot+1})}))
+        : this._config.sources.length ? this._config.sources : enabledSources(this._hass, this._config);
       const selected = this._config.source_slots;
       if (!selected.length) return candidates;
       this._sourceNames = this._sourceNames || new Map();
@@ -406,7 +412,17 @@
       this.shadowRoot.host.lang = language(this._hass);
     }
 
-    _state(id) { return id ? this._hass?.states?.[id] : undefined; }
+    _sampleOnly() {
+      return this._isPreview && this._config && !['power_entity','source_entity','volume_entity'].some(key => this._hass?.states?.[this._config[key]]);
+    }
+    _state(id) {
+      if (!id) return undefined;
+      if (!this._sampleOnly()) return this._hass?.states?.[id];
+      if (id === this._config.power_entity) return {state:'on',attributes:{}};
+      if (id === this._config.source_entity) return {state:'0: Input 1',attributes:{options:['0: Input 1','1: Input 2','2: Input 3']}};
+      if (id === this._config.volume_entity) return {state:'-50',attributes:{min:-96,max:-30,step:.5}};
+      return undefined;
+    }
     _values() {
       const c = this._config;
       const power = this._state(c.power_entity);
@@ -470,7 +486,11 @@
         v.on && v.volumeReady ? "live" : v.off ? "standby_hint" : v.on ? "volume_unavailable" :
         v.wakeReady ? "wake_hint" : "check_status", {step:this._db(.5)})), Boolean(this._error || this._genericError));
       const missing = [this._config.power_entity, this._config.source_entity, this._config.volume_entity].filter(id => !this._state(id));
-      if (missing.length && !this._busy) this._notice(this._t("missing_entities", {entities:missing.join(", ")}), true);
+      if (this._sampleOnly()) {
+        this._notice(this._t("sample_preview"));
+      }
+      if (this._isPreview) for (const element of this.shadowRoot.querySelectorAll("button,input")) element.disabled = true;
+      if (missing.length && !this._busy && !this._sampleOnly()) this._notice(this._t("missing_entities", {entities:missing.join(", ")}), true);
     }
 
     _notice(text, error = false) {
@@ -486,7 +506,7 @@
     }
 
     async _call(domain, service, data) {
-      if (this._busy || !this._hass) return;
+      if (this._busy || !this._hass || this._isPreview) return;
       this._starting = (domain === "switch" && service === "turn_on") || (domain === "button" && data.entity_id === this._config.wake_entity);
       this._busy = true;
       this._error = "";
@@ -576,7 +596,7 @@
   if (!customElements.get("devialet-control-card")) customElements.define("devialet-control-card", DevialetControlCard);
   window.customCards = window.customCards || [];
   if (!window.customCards.some(card => card.type === "devialet-control-card")) window.customCards.push({
-    type: "devialet-control-card", name: "Devialet Control", preview: false,
+    type: "devialet-control-card", name: "Devialet Expert Pro Core Infinity", preview: true,
     description: TEXT.en.description,
   });
   console.info(`Devialet Control Card ${VERSION}`);
